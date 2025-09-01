@@ -1,0 +1,132 @@
+<%- include('partials/header', { title: 'Chat with ' + toName }) %>
+<%- include('partials/popMessage') %>
+
+<head>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <style>
+    .chat-history {
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+    }
+    .chat-message {
+      margin-bottom: 10px;
+    }
+    .own-message {
+      text-align: right;
+      background-color: #e0ffe0;
+    }
+    .other-message {
+      text-align: left;
+      background-color: #f0f0f0;
+    }
+    .message-content {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .message-time {
+      font-size: 0.8em;
+      color: #666;
+    }
+    .chat-form {
+      display: flex;
+      gap: 10px;
+    }
+    .message-input {
+      flex: 1;
+      padding: 8px;
+    }
+    .send-button {
+      padding: 8px 16px;
+    }
+  </style>
+</head>
+
+<div class="chat-container">
+  <h1>Chat with <%= toName %></h1>
+
+  <% if (error) { %>
+    <div class="error"><%= error %></div>
+  <% } %>
+  <% if (success) { %>
+    <div class="success"><%= success %></div>
+  <% } %>
+
+  <div class="chat-history" id="chatHistory">
+    <% if (chats && chats.length > 0) { %>
+      <% chats.forEach(function(chat) {
+           const isOwnMessage = chat.fromId === user.vid || chat.fromId === user.oid || chat.fromId === user.aid;
+           const senderName = isOwnMessage ? 'You' : toName;
+      %>
+        <div class="chat-message <%= isOwnMessage ? 'own-message' : 'other-message' %>">
+          <div class="message-content">
+            <div class="message-text"><%= chat.message %></div>
+            <div class="message-time"><%= new Date(chat.timestamp).toLocaleString() %></div>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="no-messages">No messages yet. Start the conversation!</div>
+    <% } %>
+  </div>
+
+  <form action="/chat/<%= toId %>" method="POST" class="chat-form" id="chatForm">
+    <input type="text" name="message" placeholder="Type your message..." required class="message-input">
+    <button type="submit" class="send-button">Send</button>
+  </form>
+
+  <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+</div>
+
+<script>
+  function scrollToBottom() {
+    const chatHistory = document.getElementById('chatHistory');
+    if (chatHistory) {
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+  }
+
+  window.onload = function() {
+    setTimeout(scrollToBottom, 100); // Ensure DOM is ready
+  };
+
+  document.getElementById('chatForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const message = formData.get('message');
+
+    if (!message.trim()) return;
+
+    const chatHistory = document.getElementById('chatHistory');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'chat-message own-message';
+    messageDiv.innerHTML = `
+      <div class="message-content">
+        <div class="message-text">${message}</div>
+        <div class="message-time">${new Date().toLocaleString()}</div>
+      </div>
+    `;
+    chatHistory.appendChild(messageDiv);
+    scrollToBottom();
+    this.reset();
+
+    fetch(this.action, {
+      method: 'POST',
+      body: formData
+    }).then(response => {
+      if (!response.ok) {
+        chatHistory.removeChild(messageDiv);
+        alert('Failed to send message. Please try again.');
+      }
+    }).catch(error => {
+      chatHistory.removeChild(messageDiv);
+      alert('Failed to send message. Please try again.');
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>

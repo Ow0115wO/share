@@ -1,0 +1,630 @@
+<%- include('partials/popMessage') %>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manage Volunteers</title>
+
+  <style>
+    :root {
+      /* Tile height caps: keep at or below ~1/8 of viewport height.
+         You can raise to 14.2857vh (≈1/7) if desired. */
+      --tile-max-vh: 12.5vh;      /* 1/8 screen height */
+      --tile-max-px: 160px;
+      --radius: 16px;
+      --gap: 14px;
+      --score-gradient: linear-gradient(to top, rgba(0, 0, 0, .65), rgba(0, 0, 0, 0));
+      /*----------------------------- Directory CSS ------------------------------------*/
+      --card-bg: #fff;
+      --accent: #0078d4;
+      --text: #1a1a1a;
+      --muted: #666;
+      --radius: 10px;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans";
+      /*  background:#0f1216;*/
+      background: linear-gradient(to top, rgba(50, 128, 245, 0.65), rgba(12, 8, 245, 0.849));
+      color: #e7eaee;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .profile-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: var(--gap);
+      overflow-x: auto;
+      padding: 8px var(--gap);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+
+      /* CHANGED: remove mask-image; it blocks pointer hit-testing at edges */
+      /* mask-image: linear-gradient(...); */
+      position: relative;
+
+      /* NEW: make the container the drag surface */
+      cursor: grab;
+      touch-action: pan-y;
+      /* keep vertical page scroll; we handle horizontal */
+    }
+
+    /* Optional scrollbar styling */
+    .profile-scroller::-webkit-scrollbar { height: 10px; }
+    .profile-scroller::-webkit-scrollbar-track { background: transparent; }
+    .profile-scroller::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .15);
+      border-radius: 999px;
+    }
+    .profile-scroller {
+      scrollbar-color: rgba(255, 255, 255, .15) transparent;
+      scrollbar-width: thin;
+    }
+
+    .tile {
+      position: relative;
+      display: block;
+      height: min(var(--tile-max-vh), var(--tile-max-px));
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #1a2028;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+      scroll-snap-align: start;
+      transition: transform .18s ease, box-shadow .18s ease;
+
+      /* NEW: help route touches to JS instead of native drag */
+      touch-action: pan-y;
+      -webkit-user-drag: none;
+    }
+
+    .tile:focus-visible {
+      outline: 2px solid #71b7ff;
+      outline-offset: 2px;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+
+      /* NEW: disable native image drag/long-press save */
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 44%;
+      background: var(--score-gradient);
+      pointer-events: none;
+    }
+
+    .score {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: .2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+      font-size: clamp(12px, 2.2vh, 18px);
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .name {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      color: #fff;
+      font-size: clamp(10px, 1.8vh, 14px);
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* NEW: visual + behavior while dragging */
+    .profile-scroller.dragging {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile {
+        transition: none;
+      }
+    }
+
+    /* Larger progress scroller - for the Filler Rate by Project*/
+    .progress-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: var(--gap);
+      overflow-x: auto;
+      padding: 0 px var(--gap);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      position: relative;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .progress-scroller::-webkit-scrollbar { height: 10px; }
+    .progress-scroller::-webkit-scrollbar-track { background: transparent; }
+    .progress-scroller::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .15);
+      border-radius: 999px;
+    }
+    .progress-scroller {
+      scrollbar-color: rgba(255, 255, 255, .15) transparent;
+      scrollbar-width: thin;
+    }
+
+    /* Progress tile */
+    .progress-tile {
+      position: relative;
+      display: block;
+      height: min(20vh, 220px);
+      /* max 1/5 screen height */
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #1a2028;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+      scroll-snap-align: start;
+      transition: transform .18s ease, box-shadow .18s ease;
+      touch-action: pan-y;
+      -webkit-user-drag: none;
+    }
+
+    .progress-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+
+    .progress-tile:focus-visible {
+      outline: 2px solid #71b7ff;
+      outline-offset: 2px;
+    }
+
+    .progress-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Centered fill rate */
+    .fill-rate {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(18px, 4.2vh, 38px);
+      font-weight: 650;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+      pointer-events: none;
+    }
+
+    /* Bottom tally */
+    .tally {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: clamp(10px, 1.8vh, 14px);
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Dragging state */
+   .progress-scroller.dragging {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Keep the grabby cursor when pressed */
+    .profile-scroller.panning,
+    .progress-scroller.panning {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Disable tile interactions only during an actual drag (after threshold) */
+    .profile-scroller.dragging-active .tile,
+    .progress-scroller.dragging-active .progress-tile {
+      pointer-events: none;
+    }
+
+/* ----------------- Directory ------------------------------ */
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filters input[type="text"],
+    .filters select {
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: var(--radius);
+      min-width: 160px;
+    }
+
+    .directory {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow 0.2s ease;
+
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .card .meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .card .hours {
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    @media (max-width: 500px) {
+      .filters {
+        flex-direction: column;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <h2 style="margin: 0 0 16px 6px; font-size: 28px; font-weight: 700; opacity:.9;">
+    Manage Volunteers</h2>
+
+    <hr style="width:70%;height:3px;border-width:0;background-color:rgba(50, 128, 245, 0.65);
+               text-align:left;margin-left:0px">
+
+    <h3 style="margin: 30px 0 10px 0px; font-size: 18px; font-weight: 600; opacity:.9;">
+    Incoming Applicants (awaiting approvals)</h3>
+
+    <div class="profile-scroller" aria-label="Scrollable list of profiles">
+      <a class="tile" href="/profiles/alex-lee" aria-label="Alex Lee, score 92" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=12" alt="Alex Lee headshot" loading="lazy" draggable="false" />
+        <span class="name">Alex</span>
+        <span class="score">92</span>
+      </a>
+
+      <a class="tile" href="/profiles/sara-chen" aria-label="Sara Chen, score 88" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=32" alt="Sara Chen headshot" loading="lazy" draggable="false" />
+        <span class="name">Sara</span>
+        <span class="score">88</span>
+      </a>
+
+      <a class="tile" href="/profiles/diego-mendez" aria-label="Diego Méndez, score 95" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=5" alt="Diego Méndez headshot" loading="lazy" draggable="false" />
+        <span class="name">Diego</span>
+        <span class="score">95</span>
+      </a>
+
+      <a class="tile" href="/profiles/hana-tanaka" aria-label="Hana Tanaka, score 81" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=47" alt="Hana Tanaka headshot" loading="lazy" draggable="false" />
+        <span class="name">Hana</span>
+        <span class="score">81</span>
+      </a>
+
+      <a class="tile" href="/profiles/omar-saeed" aria-label="Omar Saeed, score 90" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=13" alt="Omar Saeed headshot" loading="lazy" draggable="false" />
+        <span class="name">Omar</span>
+        <span class="score">90</span>
+      </a>
+
+      <a class="tile" href="/profiles/lina-kim" aria-label="Lina Kim, score 86" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=21" alt="Lina Kim headshot" loading="lazy" draggable="false" />
+        <span class="name">Lina</span>
+        <span class="score">86</span>
+      </a>
+
+      <a class="tile" href="/profiles/ethan-wong" aria-label="Ethan Wong, score 93" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=28" alt="Ethan Wong headshot" loading="lazy" draggable="false" />
+        <span class="name">Ethan</span>
+        <span class="score">93</span>
+      </a>
+
+      <a class="tile" href="/profiles/nora-ali" aria-label="Nora Ali, score 84" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=38" alt="Nora Ali headshot" loading="lazy" draggable="false" />
+        <span class="name">Nora</span>
+        <span class="score">84</span>
+      </a>
+
+      <a class="tile" href="/profiles/li-wei" aria-label="Li Wei, score 97" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=9" alt="Li Wei headshot" loading="lazy" draggable="false" />
+        <span class="name">Li Wei</span>
+        <span class="score">97</span>
+      </a>
+
+      <a class="tile" href="/profiles/zoe-patel" aria-label="Zoe Patel, score 89" draggable="false">
+        <img src="https://i.pravatar.cc/400?img=45" alt="Zoe Patel headshot" loading="lazy" draggable="false" />
+        <span class="name">Zoe</span>
+        <span class="score">89</span>
+      </a>
+    </div>
+
+    <!--  ------------------------------------------------------------------------------>
+    <h3 style="margin: 30px 0 10px 0px; font-size: 18px; font-weight: 600; opacity:.9;">
+    Project Fill Rates</h3>
+
+    <div class="progress-scroller" aria-label="Scrollable list of progress tiles">
+      <a class="progress-tile" href="/projects/alex" draggable="false">
+        <img src="https://picsum.photos/seed/proj1/400/400" alt="Alex project image" loading="lazy" draggable="false">
+        <span class="fill-rate">80%</span>
+        <span class="tally">40 of 50</span>
+      </a>
+
+      <a class="progress-tile" href="/projects/sara" draggable="false">
+        <img src="https://picsum.photos/seed/proj2/400/400" alt="Sara project image" loading="lazy" draggable="false">
+        <span class="fill-rate">30%</span>
+        <span class="tally">3 of 10</span>
+      </a>
+
+      <a class="progress-tile" href="/projects/diego" draggable="false">
+        <img src="https://picsum.photos/seed/proj3/400/400" alt="Diego project image" loading="lazy" draggable="false">
+        <span class="fill-rate">90%</span>
+        <span class="tally">27 of 30</span>
+      </a>
+
+      <a class="progress-tile" href="/projects/hana" draggable="false">
+        <img src="https://picsum.photos/seed/proj4/400/400" alt="Hana project image" loading="lazy" draggable="false">
+        <span class="fill-rate">25%</span>
+        <span class="tally">10 of 40</span>
+      </a>
+
+      <a class="progress-tile" href="/projects/omar" draggable="false">
+        <img src="https://picsum.photos/seed/proj5/400/400" alt="Omar project image" loading="lazy" draggable="false">
+        <span class="fill-rate">75%</span>
+        <span class="tally">18 of 24</span>
+      </a>
+    </div>
+
+    
+    <!--  ------------------------------------------------------------------------------>
+    <h3 style="margin: 30px 0 10px 0px; font-size: 18px; font-weight: 600; opacity:.9;">
+    Volunteers Enlisted</h3>
+
+      <div class="container">
+    <h1>Volunteer Directory</h1>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search by name..." />
+      <select id="genderFilter">
+        <option value="">All Genders</option>
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="ageFilter">
+        <option value="">All Age Groups</option>
+        <option value="Teen">Teen</option>
+        <option value="Adult">Adult</option>
+        <option value="Senior">Senior</option>
+      </select>
+      <select id="sortBy">
+        <option value="name-asc">Sort: Name A–Z</option>
+        <option value="name-desc">Sort: Name Z–A</option>
+        <option value="hours-desc">Sort: Most Hours</option>
+        <option value="hours-asc">Sort: Least Hours</option>
+      </select>
+
+    </div>
+
+    <div class="directory" id="directory"></div>
+  </div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const scrollers = document.querySelectorAll('.profile-scroller, .progress-scroller');
+  const DRAG_THRESHOLD = 5; // pixels to move before it counts as a drag
+
+  scrollers.forEach(scroller => {
+    let isDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let moved = false;
+
+    scroller.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;       // only left-click
+      isDown = true;
+      moved = false;
+      startX = e.pageX;
+      startScrollLeft = scroller.scrollLeft;
+      scroller.classList.add('dragging');
+      e.preventDefault();               // prevent text/image selection
+    });
+
+    scroller.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (!moved && Math.abs(dx) > DRAG_THRESHOLD) moved = true;
+      if (moved) {
+        scroller.scrollLeft = startScrollLeft - dx;
+      }
+    });
+
+    scroller.addEventListener('mouseup', e => {
+      if (!isDown) return;
+      isDown = false;
+      scroller.classList.remove('dragging');
+
+      // If we dragged, swallow the very next click to avoid accidental navigation
+      if (moved) {
+        const swallowClick = clickEvent => {
+          clickEvent.preventDefault();
+          clickEvent.stopPropagation();
+          scroller.removeEventListener('click', swallowClick, true);
+        };
+        scroller.addEventListener('click', swallowClick, true);
+      }
+    });
+
+    // If you drag out of the container, treat it like mouseup
+    scroller.addEventListener('mouseleave', () => {
+      if (isDown) scroller.dispatchEvent(new MouseEvent('mouseup'));
+    });
+  });
+});
+
+    const volunteers = [
+      { name: "Alex Lee", gender: "Male", ageGroup: "Adult", hours: 42 },
+      { name: "Sara Chen", gender: "Female", ageGroup: "Teen", hours: 18 },
+      { name: "Diego Méndez", gender: "Male", ageGroup: "Adult", hours: 55 },
+      { name: "Hana Tanaka", gender: "Female", ageGroup: "Senior", hours: 72 },
+      { name: "Omar Saeed", gender: "Male", ageGroup: "Adult", hours: 33 },
+      { name: "Lina Kim", gender: "Female", ageGroup: "Teen", hours: 27 },
+      { name: "Ethan Wong", gender: "Male", ageGroup: "Senior", hours: 61 },
+      { name: "Nora Ali", gender: "Female", ageGroup: "Adult", hours: 49 },
+      { name: "Li Wei", gender: "Other", ageGroup: "Adult", hours: 22 },
+      { name: "Zoe Patel", gender: "Female", ageGroup: "Senior", hours: 88 }
+    ];
+
+    const directory = document.getElementById("directory");
+    const searchInput = document.getElementById("searchInput");
+    const genderFilter = document.getElementById("genderFilter");
+    const ageFilter = document.getElementById("ageFilter");
+    const sortBy = document.getElementById("sortBy");
+
+
+    function renderDirectory() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const gender = genderFilter.value;
+      const ageGroup = ageFilter.value;
+      const sortOption = sortBy.value;
+
+
+      const filtered = volunteers.filter(v => {
+        const matchesName = v.name.toLowerCase().includes(searchTerm);
+        const matchesGender = gender ? v.gender === gender : true;
+        const matchesAge = ageGroup ? v.ageGroup === ageGroup : true;
+        return matchesName && matchesGender && matchesAge;
+      });
+
+            // Sorting logic
+      filtered.sort((a, b) => {
+        switch (sortOption) {
+          case "name-asc": return a.name.localeCompare(b.name);
+          case "name-desc": return b.name.localeCompare(a.name);
+          case "hours-asc": return a.hours - b.hours;
+          case "hours-desc": return b.hours - a.hours;
+          default: return 0;
+        }
+      });
+
+
+      directory.innerHTML = filtered.map(v => `
+        <a class="card" href="${v.profile}" aria-label="View profile of ${v.name}">
+          <h2>${v.name}</h2>
+          <div class="meta">${v.gender} • ${v.ageGroup}</div>
+          <div class="hours">${v.hours} hours volunteered</div>
+        </a>
+      `).join("");
+    }
+
+
+    searchInput.addEventListener("input", renderDirectory);
+    genderFilter.addEventListener("change", renderDirectory);
+    ageFilter.addEventListener("change", renderDirectory);
+    sortBy.addEventListener("change", renderDirectory);
+
+    renderDirectory(); // initial render
+
+</script>
+</body>
+
+
+<footer>
+
+</footer>
+</html>

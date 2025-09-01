@@ -1,0 +1,224 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+<div class="dashboard-wrapper">
+  <h1>Search Works</h1>
+    <div class="search-form">
+      <form method="GET" action="/work/list" id="searchForm">
+        <!-- Search Input -->
+        <div class="form-group">
+          <label>Search:
+            <input type="text" name="search" placeholder="Search for anything..." value="<%= search || '' %>">
+          </label>
+        </div>
+
+        <!-- Work Types -->
+        <div class="form-group">
+          <label>Work Types:</label>
+          <div class="type-buttons">
+            <% if (workTypes && workTypes.length > 0) { %>
+              <% workTypes.forEach(function(typeInfo) { %>
+                <button type="button"
+                        class="type-btn <%= selectedTypes && selectedTypes.includes(typeInfo.type) ? 'active' : '' %>"
+                        data-type="<%= typeInfo.type %>"
+                        onclick="toggleType(this)">
+                  <%= typeInfo.type %> (<%= typeInfo.count %>)
+                </button>
+              <% }); %>
+            <% } %>
+            <% if (!(workTypes || []).some(t => t.type === 'Others')) { %>
+              <button type="button" class="type-btn" data-type="Others" onclick="toggleType(this)">Others</button>
+            <% } %>
+          </div>
+          <input type="hidden" name="types" id="selectedTypes" value="<%= selectedTypes ? selectedTypes.join(',') : '' %>">
+        </div>
+
+        <!-- Duration Slider -->
+        <div class="form-group">
+          <label>Max Duration (hours):</label>
+          <div class="range-wrapper single">
+            <input type="range" id="maxDuration" min="0" max="15" step="0.5"
+                  value="<%= maxDuration !== '' ? maxDuration : 24 %>">
+            <div class="range-labels">
+              <span>Max: <strong id="maxDurationLabel"><%= maxDuration !== '' ? maxDuration : 24 %></strong> h</span>
+            </div>
+            <input type="hidden" name="maxDuration" id="maxDurationInput" value="<%= maxDuration !== '' ? maxDuration : 24 %>">
+          </div>
+        </div>
+
+        <!-- Status Dropdown -->
+        <div class="form-group">
+          <label>Status:
+            <select name="status" style="background-color: gray">
+              <option value="">All</option>
+              <option value="open" <%= status === 'open' ? 'selected' : '' %>>Open</option>
+              <option value="ended" <%= status === 'ended' ? 'selected' : '' %>>Ended</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <!-- Work Results -->
+    <div class="work-results">
+      <% if (works && works.length > 0) { %>
+        <div class="work-grid">
+          <% works.forEach(function(work) { %>
+            <div class="work-item">
+              <h3><%= work.name %></h3>
+              <p><strong>Organization:</strong> <%= work.organizationName || work.oid %></p>
+              <p><strong>Type:</strong> <%= Array.isArray(work.type) ? work.type.join(', ') : work.type %></p>
+              <p><strong>Detail:</strong> <%= work.detail %></p>
+              <p><strong>Venue:</strong> <%= work.venue %></p>
+              <p><strong>Date:</strong> <%= work.date ? new Date(work.date).toISOString().slice(0,10) : '' %></p>
+              <p><strong>Time:</strong> <%= work.starttime %> (<%= work.duration %> h)</p>
+              <p><strong>Requirements:</strong> <%= work.require %></p>
+              <a href="/work/detail/<%= work.wid %>?referrer=workList" class="btn btn-primary">View Details</a>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p>No works found matching your criteria.</p>
+      <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<!-- Scripts -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    let selectedTypes = <%- JSON.stringify(selectedTypes || []) %>;
+
+    window.toggleType = function (btn) {
+      const type = btn.getAttribute('data-type');
+      const index = selectedTypes.indexOf(type);
+
+      if (index > -1) {
+        selectedTypes.splice(index, 1);
+        btn.classList.remove('active');
+      } else {
+        selectedTypes.push(type);
+        btn.classList.add('active');
+      }
+
+      document.getElementById('selectedTypes').value = selectedTypes.join(',');
+    };
+
+    const durationSlider = document.getElementById('maxDuration');
+    const durationLabel = document.getElementById('maxDurationLabel');
+    const durationInput = document.getElementById('maxDurationInput');
+
+    durationSlider.addEventListener('input', function () {
+      durationLabel.textContent = durationSlider.value;
+      durationInput.value = durationSlider.value;
+    });
+
+    durationLabel.textContent = durationSlider.value;
+    durationInput.value = durationSlider.value;
+  });
+</script>
+
+<style>
+#maxDuration {
+  width: 150px;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.filter-tab {
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-tab:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.filter-tab.active {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.work-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.work-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.work-image {
+  height: 200px;
+  overflow: hidden;
+}
+
+.work-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work-content {
+  padding: 20px;
+}
+
+.work-content h3 {
+  margin: 0 0 15px 0;
+  color: white;
+  font-size: 1.4em;
+}
+
+.work-content p {
+  margin: 8px 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9em;
+}
+
+.work-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.work-actions .btn {
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+}
+
+.no-works {
+  text-align: center;
+  padding: 40px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.no-works p {
+  margin: 10px 0;
+  font-size: 1.1em;
+}
+</style>

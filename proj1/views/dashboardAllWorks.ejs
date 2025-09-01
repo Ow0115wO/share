@@ -1,0 +1,438 @@
+<%
+// helper functions
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Hong_Kong' }) : '';
+const asId = id => String(id || '');
+const safeNum = n => Number.isFinite(n) ? n : 0;
+%>
+
+<div class="dashboard-wrapper">
+  <div class="user-info">
+    <%- include('partials/header', { title: 'Dashboard' }) %>
+    <%- include('partials/popMessage') %>
+  </div>
+
+
+<div style="display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 24px;">
+  <div style="flex: 1;"></div>
+  <h1 style="color: white; flex: 0 1 auto; text-align: center; margin: 40;">
+    Welcome, <%= he.decode(user.name) %>.
+  </h1>
+  <div style="flex: 1; display: flex; justify-content: flex-end;">
+<!-- can add a button for the right hand side if need -->
+  </div>
+</div>
+
+  <%if(role === 'organization') { %>
+    <body> 
+      <div class="work-section">
+
+        <h3>Active Projects and Activities</h3>
+        <% if (Array.isArray(orgWorks) && orgWorks.length > 0) { %>
+          <ul>
+            <% orgWorks.forEach(function(work) { %>
+              <li class="volunteer-entry">
+                <div class="volunteer-content">
+                  <div>
+                    <span><%- he.decode(work.name) %> – <%= fmtDate(work.date) %></span>
+                    <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                    <div style="display: inline-flex; gap: 8px; margin-left: 12px;">
+                      <a href="/work/edit/<%= asId(work.wid) %>" class="btn btn-sm btn-primary">Edit Project</a>
+                      <a href="/work/<%= work.wid %>/pending-volunteers" class="btn btn-sm btn-info">Manage All Volunteers</a>
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 12px;">
+                      <form action="/work/delete/<%= asId(work.wid) %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this work?');">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete Project</button>
+                      </form>
+                      <% if (work.status === 'open') { %>
+                        <form action="/work/end/<%=work.wid %>" method="POST">
+                          <button type="submit" class="btn btn-sm btn-warning">End Project</button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </div>
+                  
+                  <% if (Array.isArray(work.volunteers) && work.volunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Joined Volunteers (<%= work.volunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.volunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item" data-wid="<%= asId( work.wid) %>" data-vid="<%= asId( volunteer.vid) %>">
+                            <div class="volunteer-info">
+                              <a href="/volunteer/<%= volunteer.vid %>" class="btn btn-sm btn-primary"><%- he.decode(volunteer.name) %></a>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="no-volunteers" style="margin-top: 10px; color: #666;">
+                      <em>No volunteers have joined this work yet.</em>
+                    </div>
+                  <% } %>
+
+                  <% if (Array.isArray(work.pendingVolunteers) && work.pendingVolunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Pending Volunteers (<%= work.pendingVolunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.pendingVolunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item">
+                            <div class="volunteer-info">
+                              
+                              <strong><%- he.decode(volunteer.name) %></strong><br>
+                              <span style="font-size: 13px;" >Email: <%= volunteer.email %></span>
+                            </div>
+                            <div class="edit-controls" style="display:flex; gap:8px;">
+                              <form style="padding: 0; margin: 0" action="/work/approve/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                              </form>
+
+                              <form style="padding: 0; margin: 0" action="/work/reject/<%= work.wid %>/<%= volunteer.vid %>" method="POST">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                              </form>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              </li>                                          
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>You haven't organized any works yet.</p>
+        <% } %>
+      </div>
+
+      <div class="work-section">
+        <h3>Ended Works</h3>
+        <% if (Array.isArray(endedWorks) && endedWorks.length > 0) { %>
+          <ul>
+            <% endedWorks.forEach(function(work) { %>
+              <li class="volunteer-entry">
+                <div class="volunteer-content">
+                  <div>
+                    <span><%- he.decode(work.name) %> - <%= fmtDate(work.date) %> - <%= work.status %></span>
+                  </div>
+                  
+                  <% if (Array.isArray(work.volunteers) && work.volunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Joined Volunteers (<%= work.volunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.volunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item">
+                            <div class="volunteer-info">
+                              <strong><%= he.decode(volunteer.name) %></strong>
+                              <span class="volunteer-id">(<%= asId(volunteer.vid) %>)</span>
+                            </div>
+                            <div class="volunteer-stats">
+                              <div class="stat-item">
+                                <label>Work Duration:</label>
+                                <span><%= safeNum(volunteer.duration) %></span> hours
+                              </div>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="no-volunteers" style="margin-top: 10px; color: #666;">
+                      <em>No volunteers joined this work.</em>
+                    </div>
+                  <% } %>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>No ended works yet.</p>
+        <% } %>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// Infinite scrolling for recommended works
+document.addEventListener('DOMContentLoaded', function() {
+  const loadMoreBtn = document.getElementById('load-more-works');
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function() {
+      const currentPage = parseInt(this.getAttribute('data-page'));
+      const nextPage = currentPage + 1;
+      
+      fetch(`/dashboard/load-more-works?page=${nextPage}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.works && data.works.length > 0) {
+            const container = document.getElementById('recommended-works-container');
+            
+            data.works.forEach(work => {
+              const workItem = document.createElement('div');
+              workItem.className = 'work-item';
+              workItem.innerHTML = `
+                <h4>${work.name}</h4>
+                <p><strong>Organization:</strong> ${work.organizationName}</p>
+                <p><strong>Date:</strong> ${work.date ? new Date(work.date).toISOString().slice(0,10) : ''}</p>
+                <p><strong>Requirements:</strong> ${work.require}</p>
+                <p><strong>Match Score:</strong> ${work.matchScore}/${work.totalRequiredTraits} (${Math.round(work.matchPercentage)}% match)</p>
+                ${work.requiredTraits && work.requiredTraits.length > 0 ? `
+                  <div class="traits-display">
+                    ${work.requiredTraits.map(trait => 
+                      `<span class="trait-badge ${work.matchedTraits.includes(trait) ? 'matched' : 'unmatched'}">${trait}</span>`
+                    ).join('')}
+                  </div>
+                ` : ''}
+                <a href="/work/detail/${work.wid}?referrer=dashboard" class="btn btn-primary">View Details</a>
+                <form action="/work/join" method="POST">
+                  <input type="hidden" name="wid" value="${work.wid}">
+                  <button type="submit" class="btn btn-primary">Join</button>
+                </form>
+              `;
+              container.appendChild(workItem);
+            });
+            
+            this.setAttribute('data-page', nextPage);
+            
+            // Hide button if no more works
+            if (data.works.length < 6) {
+              this.style.display = 'none';
+            }
+          }
+        })
+        .catch(error => {
+          console.error('Error loading more works:', error);
+        });
+    });
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const scrollers = document.querySelectorAll('.profile-scroller, .progress-scroller');
+  const DRAG_THRESHOLD = 5; // pixels to move before it counts as a drag
+
+  scrollers.forEach(scroller => {
+    let isDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let moved = false;
+
+    scroller.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;       // only left-click
+      isDown = true;
+      moved = false;
+      startX = e.pageX;
+      startScrollLeft = scroller.scrollLeft;
+      scroller.classList.add('dragging');
+      e.preventDefault();               // prevent text/image selection
+    });
+
+    scroller.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (!moved && Math.abs(dx) > DRAG_THRESHOLD) moved = true;
+      if (moved) {
+        scroller.scrollLeft = startScrollLeft - dx;
+      }
+    });
+
+    scroller.addEventListener('mouseup', e => {
+      if (!isDown) return;
+      isDown = false;
+      scroller.classList.remove('dragging');
+
+      // If we dragged, swallow the very next click to avoid accidental navigation
+      if (moved) {
+        const swallowClick = clickEvent => {
+          clickEvent.preventDefault();
+          clickEvent.stopPropagation();
+          scroller.removeEventListener('click', swallowClick, true);
+        };
+        scroller.addEventListener('click', swallowClick, true);
+      }
+    });
+
+    // If you drag out of the container, treat it like mouseup
+    scroller.addEventListener('mouseleave', () => {
+      if (isDown) scroller.dispatchEvent(new MouseEvent('mouseup'));
+    });
+  });
+});
+</script>
+<style>
+    :root {
+      /* Tile height caps: keep at or below ~1/8 of viewport height.
+         You can raise to 14.2857vh (≈1/7) if desired. */
+      --tile-max-vh: 12.5vh;      /* 1/8 screen height */
+      --tile-max-px: 160px;
+      --radius: 16px;
+      --gap: 14px;
+      --score-gradient: linear-gradient(to top, rgba(0, 0, 0, .65), rgba(0, 0, 0, 0));
+      /*----------------------------- Directory CSS ------------------------------------*/
+      --card-bg: #fff;
+      --accent: #0078d4;
+      --text: #1a1a1a;
+      --muted: #666;
+      --radius: 10px;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans";
+      /*  background:#0f1216;*/
+      background: linear-gradient(to top, rgba(50, 128, 245, 0.65), rgba(12, 8, 245, 0.849));
+      color: #e7eaee;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .profile-section,
+.work-section {
+  margin-bottom: 32px;
+  background: none;
+  padding: 0;
+}
+
+.profile-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.trait-badge {
+  display: inline-block;
+  background: #0078d4;
+  color: #fff;
+  border-radius: 12px;
+  padding: 2px 10px;
+  margin: 2px 4px 2px 0;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+
+.work-list,
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.volunteer-entry {
+  margin-bottom: 16px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.volunteer-content {
+  margin-bottom: 8px;
+}
+
+.badge {
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 0.9em;
+  background: transparent;
+  color: #0078d4;
+  border: 1px solid #0078d4;
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.btn {
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 1em;
+  font-weight: 500;
+  border: none;
+  margin-right: 6px;
+  transition: background 0.2s;
+}
+
+.btn-primary {
+  background: #0078d4;
+  color: #fff;
+}
+
+.btn-danger {
+  background: #d32f2f;
+  color: #fff;
+}
+
+.btn-info {
+  background: #0288d1;
+  color: #fff;
+}
+
+.btn-warning {
+  background: #ffa000;
+  color: #fff;
+}
+
+.btn-success {
+  background: #388e3c;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #666;
+  color: #fff;
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 0.95em;
+}
+
+section {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
+h3 {
+  color: #fff;
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dashboard-header h1 {
+    font-size: 1.3rem;
+  }
+  .dashboard-actions {
+    justify-content: center;
+  }
+}
+
+
+    .name {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      color: #fff;
+      font-size: clamp(10px, 1.8vh, 14px);
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+
+  </style>

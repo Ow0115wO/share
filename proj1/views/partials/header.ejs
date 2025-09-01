@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+  <title><%= title || 'CommUnity' %></title>
+</head>
+<body>
+  <div class="navbar">
+    <div class="navbar-left">
+      <a href="/" class="nav-item">CommUnity</a>
+      
+      <% if (typeof user == 'undefined' || !user) { %>
+        <a href="/organizations">Organizations</a>
+        <a href="/work/list">Find Work</a>
+      <% } %>
+  </div>
+    <div class="auth-links">
+      <% if (admin) { %>
+        <a href="/admin/manage">Admin Dashboard</a>
+        <a href="/logout">Logout</a>
+      <% } else if (typeof user !== 'undefined' && user) { %>
+        <a href="/dashboard">Dashboard</a>
+        <% if (user.vid) { %>
+          <a href="/volunteer/profile">My Profile</a>
+        <% } %>
+        <a href="/logout">Logout</a>
+      <% } else { %>
+        <a href="/organizations/org" class="btn btn-secondary btn-fancy">for NGO</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+      <% } %>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <a href="/settings" class="nav-item settings-link">⚙️ Settings</a>
+      <% } %>
+    </div>
+  </div>

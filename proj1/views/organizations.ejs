@@ -1,0 +1,42 @@
+<%- include('partials/header', { title: 'All Organizations' }) %>
+<%- include('partials/popMessage') %>
+
+<div class="dashboard-wrapper">
+  <h1>All Organizations</h1>
+
+  <div class="work-grid">
+    <% organizations.forEach(function(org) { 
+         let ratingClass = 'low';
+         if (org.averageRating >= 4) ratingClass = 'high';
+         else if (org.averageRating >= 2.5) ratingClass = 'medium';
+    %>
+      <div class="dashboard-wrapper">
+        <h3><%- he.decode(org.name) %></h3>
+        <p class="intro-preview"><%- he.decode(org.intro) %></p>
+
+        <% if (org.averageRating) { %>
+          <p><strong>Average Rating:</strong>
+            <span class="rating <%= ratingClass %>">
+              <%= org.averageRating.toFixed(1) %> / 5.0
+            </span>
+          </p>
+        <% } else { %>
+          <p class="no-rating">No reviews yet.</p>
+        <% } %>
+
+        <div class="action-buttons">
+          <a href="/organizations/vieworg/<%= org.oid %>" class="btn btn-primary" title="See more details about <%= org.name %>">
+            View Profile
+          </a>
+          <% if (role === 'volunteer') { %>
+            <a href="/chat/<%= org.oid %>" class="btn btn-secondary" title="Chat with <%= org.name %>">
+              Chat
+            </a>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

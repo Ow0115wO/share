@@ -1,0 +1,70 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="work-card">
+  <h2><%= work.name %></h2>
+  
+  <% if (role === 'volunteer' && !hasJoined) { %>
+    <form action="/work/join" method="POST" class="join-form">
+      <input type="hidden" name="wid" value="<%= work.wid %>">
+      <button type="submit" class="btn btn-primary">Join</button>
+    </form>
+  <% }else if(!role){ %>
+    <form action="/auth/login/volunteer" method="get" class="join-form">
+      <input type="hidden" name="wid" value="<%= work.wid %>">
+      <button type="submit" class="btn btn-primary">login to join</button>
+    </form>
+  <% }else if (role==='organization'){ %>
+    <div style="display: inline-flex; gap: 8px; margin-left: 12px;">
+      <a href="/work/edit/<%= work.wid %>" class="btn btn-sm btn-primary">Edit Project</a>
+      <a href="/work/<%= work.wid %>/pending-volunteers" class="btn btn-sm btn-info">Manage All Volunteers</a>
+      <form action="/work/end/<%=work.wid %>" method="POST">
+        <button type="submit" class="btn btn-sm btn-warning">End Project</button>
+      </form>
+    </div>
+  <% } %>
+  <ul>
+    <li><span class="badge-icon">🏢</span> Organization: <%= organization.name || work.oid %></li>
+    <li><span class="badge-icon">🏷️</span> Type: <%= Array.isArray(work.type) ? work.type.join(', ') : work.type %></li>
+    <li><span class="badge-icon">📋</span> Detail: <%= work.detail %></li>
+    <li><span class="badge-icon">📍</span> Venue: <%= work.venue %></li>
+    <li><span class="badge-icon">📅</span> Date: <%= work.date ? work.date.toISOString().slice(0,10) : '' %></li>
+    <li><span class="badge-icon">⏰</span> Start Time: <%= work.starttime %></li>
+    <li><span class="badge-icon">🕒</span> Duration: <%= work.duration %></li>
+    <li><span class="badge-icon">📎</span> Requirements: <%= work.require %></li>
+    <li>
+      <span class="badge-icon">📌</span> Status:
+      <span class="badge <%= work.status === 'open' ? 'status-open' : 'status-ended' %>">
+        <%= work.status %>
+      </span>
+    </li>
+    <li>
+      <span class="badge-icon">✅</span> Ended: <%= work.isend ? 'Yes' : 'No' %>
+    </li>
+  </ul>
+
+  <% if (role === 'volunteer' && organization) { %>
+    <div class="chat-section">
+      <h3>Chat with Organization</h3>
+      <a href="/chat/<%= organization.oid %>" class="btn btn-primary">Start Chat with <%= organization.name %></a>
+    </div>
+  <% } else if (role === 'organization' && volunteers && volunteers.length > 0 && organization.oid==user.oid) { %>
+    <div class="chat-section">
+      <h3>Chat with Volunteers</h3>
+      <% volunteers.forEach(function(volunteer) { %>
+        <div class="volunteer-chat-item">
+          <span><%= volunteer.name %></span>
+          <a href="/chat/<%= volunteer.vid %>" class="btn btn-sm btn-primary">Chat</a>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+  <div class="back-link-container">
+    <button onclick="window.history.back()" class="back-link btn btn-secondary">
+      ⬅ Go Back
+    </button>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,580 @@
+<%- include('partials/header', { title: 'Admin Data Management', admin: admin }) %>
+<%- include('partials/popMessage') %>
+
+<div class="admin-data-management">
+  <h1>Admin Data Management</h1>
+  <p>Add data to different database tables</p>
+  
+  <div class="management-tabs">
+    <button class="tab-btn active" onclick="showTab('add-work')">➕ Add Work</button>
+    <button class="tab-btn" onclick="showTab('add-record')">👥 Add Volunteer to Work</button>
+    <button class="tab-btn" onclick="showTab('add-comment')">💬 Add Comment</button>
+    <button class="tab-btn" onclick="showTab('register-volunteer')">👤 Register Volunteer</button>
+    <button class="tab-btn" onclick="showTab('register-organization')">🏢 Register Organization</button>
+    <button class="tab-btn" onclick="showTab('add-chat')">💭 Add Chat Message</button>
+  </div>
+
+  <!-- Add Work Tab -->
+  <div id="add-work" class="tab-content active">
+    <div class="form-container">
+      <h2>Create Work for Organization</h2>
+      <form action="/admin/add-work" method="POST">
+        <div class="form-group">
+          <label for="work-name">Work Name *</label>
+          <input type="text" id="work-name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="work-organization">Organization *</label>
+          <select id="work-organization" name="oid" required>
+            <option value="">Select Organization</option>
+            <% organizations.forEach(org => { %>
+              <option value="<%= org.oid %>"><%= org.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Work Type</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="type" value="🌱 Environmental"> 🌱 Environmental</label>
+            <label><input type="checkbox" name="type" value="🏥 Medical"> 🏥 Medical</label>
+            <label><input type="checkbox" name="type" value="📚 Education"> 📚 Education</label>
+            <label><input type="checkbox" name="type" value="🍽️ Food bank"> 🍽️ Food bank</label>
+            <label><input type="checkbox" name="type" value="🏠 Housing and shelter"> 🏠 Housing and shelter</label>
+            <label><input type="checkbox" name="type" value="🧓 Elder care"> 🧓 Elder care</label>
+            <label><input type="checkbox" name="type" value="🧠 Mental health"> 🧠 Mental health</label>
+            <label><input type="checkbox" name="type" value="🎨 Arts and culture"> 🎨 Arts and culture</label>
+            <label><input type="checkbox" name="type" value="🏃‍♀️ Sports and recreation"> 🏃‍♀️ Sports and recreation</label>
+            <label><input type="checkbox" name="type" value="📞 Helpline"> 📞 Helpline</label>
+            <label><input type="checkbox" name="type" value="🌎 International"> 🌎 International</label>
+            <label><input type="checkbox" name="type" value="💼 Professional skill"> 💼 Professional skill</label>
+            <label><input type="checkbox" name="type" value="🎉 Event"> 🎉 Event</label>
+            <label><input type="checkbox" name="type" value="🐶 Animal care"> 🐶 Animal care</label>
+            <label><input type="checkbox" name="type" value="🧴 Hygiene and health outreach"> 🧴 Hygiene and health outreach</label>
+          </div>
+          <input type="text" name="typeOther" placeholder="Other type...">
+        </div>
+
+        <div class="form-group">
+          <label for="work-detail">Work Details</label>
+          <textarea id="work-detail" name="detail" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="work-venue">Venue</label>
+            <input type="text" id="work-venue" name="venue">
+          </div>
+          <div class="form-group">
+            <label for="work-date">Date *</label>
+            <input type="date" id="work-date" name="date" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="work-starttime">Start Time *</label>
+            <input type="time" id="work-starttime" name="starttime" required>
+          </div>
+          <div class="form-group">
+            <label for="work-duration">Duration (hours) *</label>
+            <input type="number" id="work-duration" name="duration" min="0.5" step="0.5" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="work-agegroup">Age Group *</label>
+            <select id="work-agegroup" name="ageGroup" required>
+              <option value="All Ages">All Ages</option>
+              <option value="Teen">Teen (13-19)</option>
+              <option value="Adult">Adult (20-64)</option>
+              <option value="Senior">Senior (65+)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="work-groupsize">Maximum Group Size *</label>
+            <input type="number" id="work-groupsize" name="groupSize" min="1" value="10" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="work-require">Requirements</label>
+          <textarea id="work-require" name="require" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Required Traits (Select up to 5)</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="requiredTraits" value="Empathetic 🫶"> Empathetic 🫶</label>
+            <label><input type="checkbox" name="requiredTraits" value="Reliable 🔒"> Reliable 🔒</label>
+            <label><input type="checkbox" name="requiredTraits" value="Adaptable 🌿"> Adaptable 🌿</label>
+            <label><input type="checkbox" name="requiredTraits" value="Initiative-taking 🚀"> Initiative-taking 🚀</label>
+            <label><input type="checkbox" name="requiredTraits" value="Patient 🐢"> Patient 🐢</label>
+            <label><input type="checkbox" name="requiredTraits" value="Collaborative 🤝"> Collaborative 🤝</label>
+            <label><input type="checkbox" name="requiredTraits" value="Communicative 🗣️"> Communicative 🗣️</label>
+            <label><input type="checkbox" name="requiredTraits" value="Respectful 🙇"> Respectful 🙇</label>
+            <label><input type="checkbox" name="requiredTraits" value="Accountable 📌"> Accountable 📌</label>
+            <label><input type="checkbox" name="requiredTraits" value="Compassionate ❤️"> Compassionate ❤️</label>
+            <label><input type="checkbox" name="requiredTraits" value="Committed 📅"> Committed 📅</label>
+            <label><input type="checkbox" name="requiredTraits" value="Optimistic 🌞"> Optimistic 🌞</label>
+            <label><input type="checkbox" name="requiredTraits" value="Open-minded 🌈"> Open-minded 🌈</label>
+            <label><input type="checkbox" name="requiredTraits" value="Problem-solving 🧠"> Problem-solving 🧠</label>
+            <label><input type="checkbox" name="requiredTraits" value="Attentive 👂"> Attentive 👂</label>
+            <label><input type="checkbox" name="requiredTraits" value="Organized 🗂️"> Organized 🗂️</label>
+            <label><input type="checkbox" name="requiredTraits" value="Discreet 🔐"> Discreet 🔐</label>
+            <label><input type="checkbox" name="requiredTraits" value="Culturally-aware 🌍"> Culturally-aware 🌍</label>
+            <label><input type="checkbox" name="requiredTraits" value="Responsive 📲"> Responsive 📲</label>
+            <label><input type="checkbox" name="requiredTraits" value="Team-oriented 🧩"> Team-oriented 🧩</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Work</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Record Tab -->
+  <div id="add-record" class="tab-content">
+    <div class="form-container">
+      <h2>Add Volunteer to Work</h2>
+      <form action="/admin/add-record" method="POST">
+        <div class="form-group">
+          <label for="record-work">Work *</label>
+          <select id="record-work" name="wid" required>
+            <option value="">Select Work</option>
+            <% works.forEach(work => { %>
+              <option value="<%= work.wid %>"><%= work.name %> (by <%= work.oid %>)</option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="record-volunteer">Volunteer *</label>
+          <select id="record-volunteer" name="vid" required>
+            <option value="">Select Volunteer</option>
+            <% volunteers.forEach(volunteer => { %>
+              <option value="<%= volunteer.vid %>"><%= volunteer.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Volunteer to Work</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Comment Tab -->
+  <div id="add-comment" class="tab-content">
+    <div class="form-container">
+      <h2>Add Comment/Review</h2>
+      <form action="/admin/add-comment" method="POST">
+        <div class="form-group">
+          <label for="comment-work">Work *</label>
+          <select id="comment-work" name="wid" required>
+            <option value="">Select Work</option>
+            <% works.forEach(work => { %>
+              <option value="<%= work.wid %>"><%= work.name %> (by <%= work.oid %>)</option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comment-volunteer">Volunteer *</label>
+          <select id="comment-volunteer" name="vid" required>
+            <option value="">Select Volunteer</option>
+            <% volunteers.forEach(volunteer => { %>
+              <option value="<%= volunteer.vid %>"><%= volunteer.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comment-rating">Rating *</label>
+          <select id="comment-rating" name="rating" required>
+            <option value="">Select Rating</option>
+            <option value="1">⭐ 1 Star</option>
+            <option value="2">⭐⭐ 2 Stars</option>
+            <option value="3">⭐⭐⭐ 3 Stars</option>
+            <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comment-text">Comment</label>
+          <textarea id="comment-text" name="comment" rows="3" placeholder="Enter comment..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Volunteer Tab -->
+  <div id="register-volunteer" class="tab-content">
+    <div class="form-container">
+      <h2>Register New Volunteer</h2>
+      <form action="/admin/register-volunteer" method="POST">
+        <div class="form-group">
+          <label for="volunteer-name">Name *</label>
+          <input type="text" id="volunteer-name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="volunteer-email">Email *</label>
+          <input type="email" id="volunteer-email" name="email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="volunteer-password">Password *</label>
+          <input type="password" id="volunteer-password" name="password" required>
+          <small>Password must be 8-16 characters with at least one letter</small>
+        </div>
+
+        <div class="form-group">
+          <label for="volunteer-intro">Introduction</label>
+          <textarea id="volunteer-intro" name="intro" rows="3" placeholder="Tell us about yourself..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Select Traits (Choose up to 5)</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="traits" value="Empathetic 🫶"> Empathetic 🫶</label>
+            <label><input type="checkbox" name="traits" value="Reliable 🔒"> Reliable 🔒</label>
+            <label><input type="checkbox" name="traits" value="Adaptable 🌿"> Adaptable 🌿</label>
+            <label><input type="checkbox" name="traits" value="Initiative-taking 🚀"> Initiative-taking 🚀</label>
+            <label><input type="checkbox" name="traits" value="Patient 🐢"> Patient 🐢</label>
+            <label><input type="checkbox" name="traits" value="Collaborative 🤝"> Collaborative 🤝</label>
+            <label><input type="checkbox" name="traits" value="Communicative 🗣️"> Communicative 🗣️</label>
+            <label><input type="checkbox" name="traits" value="Respectful 🙇"> Respectful 🙇</label>
+            <label><input type="checkbox" name="traits" value="Accountable 📌"> Accountable 📌</label>
+            <label><input type="checkbox" name="traits" value="Compassionate ❤️"> Compassionate ❤️</label>
+            <label><input type="checkbox" name="traits" value="Committed 📅"> Committed 📅</label>
+            <label><input type="checkbox" name="traits" value="Optimistic 🌞"> Optimistic 🌞</label>
+            <label><input type="checkbox" name="traits" value="Open-minded 🌈"> Open-minded 🌈</label>
+            <label><input type="checkbox" name="traits" value="Problem-solving 🧠"> Problem-solving 🧠</label>
+            <label><input type="checkbox" name="traits" value="Attentive 👂"> Attentive 👂</label>
+            <label><input type="checkbox" name="traits" value="Organized 🗂️"> Organized 🗂️</label>
+            <label><input type="checkbox" name="traits" value="Discreet 🔐"> Discreet 🔐</label>
+            <label><input type="checkbox" name="traits" value="Culturally-aware 🌍"> Culturally-aware 🌍</label>
+            <label><input type="checkbox" name="traits" value="Responsive 📲"> Responsive 📲</label>
+            <label><input type="checkbox" name="traits" value="Team-oriented 🧩"> Team-oriented 🧩</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Register Volunteer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Organization Tab -->
+  <div id="register-organization" class="tab-content">
+    <div class="form-container">
+      <h2>Register New Organization</h2>
+      <form action="/admin/register-organization" method="POST">
+        <div class="form-group">
+          <label for="org-name">Organization Name *</label>
+          <input type="text" id="org-name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="org-intro">Introduction</label>
+          <textarea id="org-intro" name="intro" rows="3" placeholder="Tell us about your organization..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="org-password">Password *</label>
+          <input type="password" id="org-password" name="password" required>
+          <small>Password must be 8-16 characters with at least one letter</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Register Organization</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Chat Tab -->
+  <div id="add-chat" class="tab-content">
+    <div class="form-container">
+      <h2>Add Chat Message</h2>
+      <form action="/admin/add-chat" method="POST">
+        <div class="form-group">
+          <label for="chat-from">From User *</label>
+          <select id="chat-from" name="fromId" required>
+            <option value="">Select From User</option>
+            <optgroup label="Volunteers">
+              <% volunteers.forEach(volunteer => { %>
+                <option value="<%= volunteer.vid %>">👤 <%= volunteer.name %> (Volunteer)</option>
+              <% }); %>
+            </optgroup>
+            <optgroup label="Organizations">
+              <% organizations.forEach(org => { %>
+                <option value="<%= org.oid %>">🏢 <%= org.name %> (Organization)</option>
+              <% }); %>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="chat-to">To User *</label>
+          <select id="chat-to" name="toId" required>
+            <option value="">Select To User</option>
+            <optgroup label="Volunteers">
+              <% volunteers.forEach(volunteer => { %>
+                <option value="<%= volunteer.vid %>">👤 <%= volunteer.name %> (Volunteer)</option>
+              <% }); %>
+            </optgroup>
+            <optgroup label="Organizations">
+              <% organizations.forEach(org => { %>
+                <option value="<%= org.oid %>">🏢 <%= org.name %> (Organization)</option>
+              <% }); %>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="chat-message">Message *</label>
+          <textarea id="chat-message" name="message" rows="4" placeholder="Enter message..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="navigation-links">
+    <a href="/admin/manage" class="btn btn-secondary">← Back to Dashboard</a>
+    <a href="/admin/all-data" class="btn btn-secondary">View All Data</a>
+  </div>
+</div>
+
+<style>
+.admin-data-management {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.management-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  background: #f8f9fa;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.tab-btn.active {
+  background: #007bff;
+  border-color: #007bff;
+  color: white;
+}
+
+.tab-content {
+  display: none;
+  background: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  padding: 30px;
+  margin-bottom: 30px;
+  border: 1px solid #dee2e6;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.form-container h2 {
+  margin-bottom: 25px;
+  color: #212529;
+  border-bottom: 2px solid #dee2e6;
+  padding-bottom: 10px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #212529;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: #ffffff;
+  color: #212529;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+  background-color: #ffffff;
+}
+
+.form-group small {
+  display: block;
+  margin-top: 5px;
+  color: #6c757d;
+  font-size: 12px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+  margin-bottom: 0;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+optgroup {
+  font-weight: bold;
+  color: #495057;
+}
+
+optgroup option {
+  font-weight: normal;
+  color: #212529;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 5px;
+  text-decoration: none;
+  display: inline-block;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: opacity 0.3s ease;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.btn:hover {
+  opacity: 0.8;
+}
+
+.navigation-links {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+@media (max-width: 768px) {
+  .management-tabs {
+    flex-direction: column;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .checkbox-group {
+    grid-template-columns: 1fr;
+  }
+  
+  .navigation-links {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+
+<script>
+function showTab(tabName) {
+  // Hide all tab contents
+  const tabContents = document.querySelectorAll('.tab-content');
+  tabContents.forEach(content => {
+    content.classList.remove('active');
+  });
+  
+  // Remove active class from all tab buttons
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  tabButtons.forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  // Show selected tab content
+  document.getElementById(tabName).classList.add('active');
+  
+  // Add active class to clicked button
+  event.target.classList.add('active');
+}
+
+// Limit trait selection to 5 for volunteer registration
+document.addEventListener('DOMContentLoaded', function() {
+  const volunteerTraits = document.querySelectorAll('#register-volunteer input[name="traits"]');
+  const workTraits = document.querySelectorAll('#add-work input[name="requiredTraits"]');
+  
+  function limitCheckboxes(checkboxes, maxCount) {
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', function() {
+        const checked = Array.from(checkboxes).filter(cb => cb.checked);
+        if (checked.length > maxCount) {
+          this.checked = false;
+          alert(`You can only select up to ${maxCount} traits.`);
+        }
+      });
+    });
+  }
+  
+  limitCheckboxes(volunteerTraits, 5);
+  limitCheckboxes(workTraits, 5);
+});
+</script>
+
+<%- include('partials/footer') %> 

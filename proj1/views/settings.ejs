@@ -1,0 +1,34 @@
+<%
+// helper functions
+const asId = id => String(id || '');
+%>
+
+<div class="dashboard-wrapper">
+  <%- include('partials/header', { title: 'Settings' }) %>
+  <%- include('partials/popMessage') %>
+
+  <h2 class="settings-title">Account Settings</h2>
+
+  <!-- Profile Management -->
+  <div class="settings-section">
+    <h3>Profile Management</h3>
+    <% if (role === 'volunteer') { %>
+      <a href="/volunteer/edit-profile" class="btn btn-primary">Edit Profile</a>
+      <form action="/auth/delete-account/volunteer" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger">Delete Account</button>
+      </form>
+    <% } else if (role === 'organization') { %>
+      <a href="/organizations/edit-profile" class="btn btn-primary">Edit Profile</a>
+      <form action="/auth/delete-account/organization" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger">Delete Account</button>
+      </form>
+    <% } %>
+  </div>
+
+  <!-- Security -->
+  <div class="settings-section">
+    <h3>Security</h3>
+    <a href="/auth/change-password" class="btn btn-secondary">Change Password</a>
+  </div>
+</div>
+<%- include('partials/footer') %>

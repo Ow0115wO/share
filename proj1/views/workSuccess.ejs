@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<style>
+  .success-container {
+    max-width: 700px;
+    margin: 3rem auto;
+    padding: 2rem;
+    border-radius: 10px;
+    background-color: #fdfdfd;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+  }
+  .success-container h1 {
+    color: #28a745;
+    margin-bottom: 1.5rem;
+  }
+  .work-info {
+    text-align: left;
+    margin-top: 1rem;
+  }
+  .work-info p {
+    margin: 0.8rem 0;
+    line-height: 1.6;
+  }
+  .work-info strong {
+    color: #333;
+  }
+  .badge-icon {
+    margin-right: 6px;
+  }
+  .back-link {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.6rem 1.2rem;
+    color: #fff;
+    background-color: #007bff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.2s ease;
+  }
+  .back-link:hover {
+    background-color: #0056b3;
+  }
+</style>
+
+<div class="success-container">
+  <h1>✅ Work Saved Successfully!</h1>
+  <div class="work-info">
+    <p><span class="badge-icon">📝</span><strong>Name:</strong> <%= work.name %></p>
+    <p><span class="badge-icon">🏷️</span><strong>Type:</strong> <%= work.type.join(', ') %></p>
+    <p><span class="badge-icon">📋</span><strong>Detail:</strong> <%= work.detail %></p>
+    <p><span class="badge-icon">📍</span><strong>Venue:</strong> <%= work.venue %></p>
+    <p><span class="badge-icon">📅</span><strong>Date:</strong> <%= work.date ? work.date.toISOString().slice(0,10) : 'N/A' %></p>
+    <p><span class="badge-icon">⏰</span><strong>Start Time:</strong> <%= work.starttime %></p>
+    <p><span class="badge-icon">🕒</span><strong>Duration:</strong> <%= work.duration %></p>
+    <p><span class="badge-icon">📎</span><strong>Requirement:</strong> <%= work.require || 'None' %></p>
+    <p><span class="badge-icon">📌</span><strong>Status:</strong> <%= work.status %></p>
+  </div>
+
+  <a href="/dashboard" class="back-link">⬅ Back to Dashboard</a>
+</div>
+
+<%- include('partials/footer') %>

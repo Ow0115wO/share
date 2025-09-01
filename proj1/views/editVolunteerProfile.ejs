@@ -1,0 +1,108 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="dashboard-wrapper">
+  <h1>Edit Volunteer Profile</h1>
+
+  <div class="profile-edit-form">
+    <!-- Main profile update form -->
+    
+    <form action="/volunteer/edit-profile" method="POST" enctype="multipart/form-data">
+      <div class="profile-section">
+        <h3>Basic Information</h3>
+        <label>Name: <input type="text" name="name" value="<%= user.name %>" required></label>
+        <label>Sex: <input type="text" name="sex" value="<%= user.sex %>" required></label>
+        <label>Birth Date: <input type="date" name="birthDate" value="<%= user.birthDate ? user.birthDate.toISOString().split('T')[0] : '' %>" required></label>
+        <label>Tel: <input type="text" name="tel" value="<%= user.tel %>" required></label>
+        <label>Email: <input type="email" name="email" value="<%= user.email %>" required></label>
+        <label>Introduction: <textarea name="intro" rows="4" placeholder="Tell us about yourself..."><%= user.intro || '' %></textarea></label>
+      </div>
+
+      <div class="profile-section">
+        <h3>Profile Photo</h3>
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <% if (user.photo && user.photo !== 'profile-placeholder.jpg') { %>
+            <img src="/uploads/<%= user.photo %>" alt="Current Photo" style="max-width: 150px; border-radius: 6px;">
+          <% } else { %>
+            <img src="/uploads/profile-placeholder.jpg" alt="Default Photo" style="max-width: 150px; border-radius: 6px;">
+          <% } %>
+        </div>
+        <label style="margin-top: 10px;">Upload New Photo: <input type="file" name="photo" accept="image/*"></label>
+      </div>
+
+      <div class="profile-section">
+        <h3>Change Password</h3>
+        <label>New Password: <input type="password" name="newPassword"></label>
+        <label>Confirm Password: <input type="password" name="confirmPassword"></label>
+      </div>
+
+      <div class="profile-section">
+        <h3>Update Your Traits (Choose up to 5)</h3>
+        <p>Select the traits that best describe your personality and work style:</p>
+
+        <div class="traits-container">
+          <% const allTraits = [
+            "Empathetic 🫶", "Reliable 🔒", "Adaptable 🌿", "Initiative-taking 🚀", "Patient 🐢",
+            "Collaborative 🤝", "Communicative 🗣️", "Respectful 🙇", "Accountable 📌", "Compassionate ❤️",
+            "Committed 📅", "Optimistic 🌞", "Open-minded 🌈", "Problem-solving 🧠", "Attentive 👂",
+            "Organized 🗂️", "Discreet 🔐", "Culturally-aware 🌍", "Responsive 📲", "Team-oriented 🧩"
+          ]; %>
+
+          <% allTraits.forEach((trait, index) => { %>
+            <div class="trait-option <%= (user.traits && user.traits.includes(trait)) ? 'selected' : '' %>">
+              <input type="checkbox" name="traits[]" value="<%= trait %>" id="trait<%= index %>" 
+                     <%= (user.traits && user.traits.includes(trait)) ? 'checked' : '' %>>
+              <label for="trait<%= index %>"><%= trait %></label>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Profile</button>
+    </form>
+<% if (user.photo && user.photo !== 'profile-placeholder.jpg') { %>
+  <form action="/volunteer/delete-photo" method="POST" style="margin-top: 20px;">
+    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete your profile photo?')">Delete Photo</button>
+  </form>
+<% } %>
+  </div>
+</div>
+
+<script>
+// Limit trait selection to 5
+document.querySelectorAll('input[name="traits[]"]').forEach(checkbox => {
+  checkbox.addEventListener('change', function () {
+    const checkedTraits = document.querySelectorAll('input[name="traits[]"]:checked');
+    if (checkedTraits.length > 5) {
+      this.checked = false;
+      alert('You can only select up to 5 traits. Please deselect one trait first.');
+    }
+  });
+});
+
+// Add visual feedback for selected traits
+document.querySelectorAll('.trait-option').forEach(option => {
+  const checkbox = option.querySelector('input[type="checkbox"]');
+  checkbox.addEventListener('change', function () {
+    if (this.checked) {
+      option.classList.add('selected');
+    } else {
+      option.classList.remove('selected');
+    }
+  });
+});
+
+// Password confirmation validation
+document.querySelector('form[action="/volunteer/edit-profile"]').addEventListener('submit', function (e) {
+  const newPassword = document.querySelector('input[name="newPassword"]').value;
+  const confirmPassword = document.querySelector('input[name="confirmPassword"]').value;
+
+  if (newPassword && newPassword !== confirmPassword) {
+    e.preventDefault();
+    alert('New passwords do not match!');
+  }
+});
+</script>
+
+<p><a href="/volunteer/profile" class="back-link">← Back to Profile</a></p>
+<%- include('partials/footer') %>

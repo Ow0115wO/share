@@ -1,0 +1,310 @@
+<%- include('partials/header', { title: 'Manage All Data', admin: admin }) %>
+<%- include('partials/popMessage') %>
+<head>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+  <style>
+    .admin-data-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .data-table-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .data-table th {
+      background: #007bff;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid #dee2e6;
+      color: #212529;
+    }
+    
+    .data-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    
+    .data-table tr:hover {
+      background: #e9ecef;
+    }
+    
+    .badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8em;
+      font-weight: 500;
+    }
+    
+    .badge-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .badge-primary {
+      background: #007bff;
+      color: white;
+    }
+    
+    .badge-success {
+      background: #28a745;
+      color: white;
+    }
+    
+    .badge-warning {
+      background: #ffc107;
+      color: #212529;
+    }
+    
+    .badge-danger {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .table-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .table-tab {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .table-tab:hover {
+      background: rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+    
+    .table-tab.active {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .action-buttons {
+      margin: 20px 0;
+      text-align: center;
+    }
+    
+    .btn {
+      margin: 5px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 5px;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .btn-primary {
+      background: #007bff;
+      color: white;
+    }
+    
+    .btn-info {
+      background: #17a2b8;
+      color: white;
+    }
+    
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<div class="admin-data-container">
+  <h1>Database Management</h1>
+  
+  <!-- Table Selection -->
+  <div class="table-selection">
+    <h3>Select Table to View</h3>
+    <div class="table-tabs">
+      <a href="/admin/all-data?table=volunteers" class="table-tab <%= selectedTable === 'volunteers' ? 'active' : '' %>">
+        Volunteers (<%= counts.volunteers %>)
+      </a>
+      <a href="/admin/all-data?table=organizations" class="table-tab <%= selectedTable === 'organizations' ? 'active' : '' %>">
+        Organizations (<%= counts.organizations %>)
+      </a>
+      <a href="/admin/all-data?table=works" class="table-tab <%= selectedTable === 'works' ? 'active' : '' %>">
+        Works (<%= counts.works %>)
+      </a>
+      <a href="/admin/all-data?table=records" class="table-tab <%= selectedTable === 'records' ? 'active' : '' %>">
+        Records (<%= counts.records %>)
+      </a>
+      <a href="/admin/all-data?table=comments" class="table-tab <%= selectedTable === 'comments' ? 'active' : '' %>">
+        Comments (<%= counts.comments %>)
+      </a>
+      <a href="/admin/all-data?table=chats" class="table-tab <%= selectedTable === 'chats' ? 'active' : '' %>">
+        Chats (<%= counts.chats %>)
+      </a>
+      <a href="/admin/all-data?table=admins" class="table-tab <%= selectedTable === 'admins' ? 'active' : '' %>">
+        Admins (<%= counts.admins %>)
+      </a>
+    </div>
+  </div>
+
+  <!-- Current Table Info -->
+  <div class="table-info">
+    <h2><%= tableName %> Table</h2>
+    <p>Showing <%= tableData.length %> records</p>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-buttons">
+    <form action="/admin/clear-table/<%= selectedTable %>" method="POST" style="display: inline;" 
+          onsubmit="return confirm('Are you sure you want to delete ALL <%= tableName.toLowerCase() %>? This action cannot be undone!');">
+      <button type="submit" class="btn btn-danger">
+        🗑️ Clear <%= tableName %>
+      </button>
+    </form>
+    
+    <form action="/admin/clear-all-data" method="POST" style="display: inline;" 
+          onsubmit="return confirm('⚠️ DANGER: This will delete ALL data from ALL tables (except admins)! This action cannot be undone! Are you absolutely sure?');">
+      <button type="submit" class="btn btn-danger">
+        💥 Clear ALL Data
+      </button>
+    </form>
+    
+    <a href="/admin/manage" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+
+  <!-- Data Table -->
+  <div class="data-table-container">
+    <% if (tableData.length > 0) { %>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <% tableFields.forEach(field => { %>
+                <th><%= field.charAt(0).toUpperCase() + field.slice(1) %></th>
+              <% }); %>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% tableData.forEach(row => { %>
+              <tr>
+                <% tableFields.forEach(field => { %>
+                  <td>
+                    <% if (field === 'traits' && row[field]) { %>
+                      <% if (Array.isArray(row[field])) { %>
+                        <% row[field].forEach(trait => { %>
+                          <span class="badge badge-secondary"><%= trait %></span>
+                        <% }); %>
+                      <% } else { %>
+                        <%= row[field] %>
+                      <% } %>
+                    <% } else if (field === 'type' && row[field]) { %>
+                      <% if (Array.isArray(row[field])) { %>
+                        <% row[field].forEach(type => { %>
+                          <span class="badge badge-primary"><%= type %></span>
+                        <% }); %>
+                      <% } else { %>
+                        <%= row[field] %>
+                      <% } %>
+                    <% } else if (field === 'date' && row[field]) { %>
+                      <%= new Date(row[field]).toLocaleDateString() %>
+                    <% } else if (field === 'timestamp' && row[field]) { %>
+                      <%= new Date(row[field]).toLocaleString() %>
+                    <% } else if (field === 'isRead' && typeof row[field] === 'boolean') { %>
+                      <span class="badge <%= row[field] ? 'badge-success' : 'badge-warning' %>">
+                        <%= row[field] ? 'Read' : 'Unread' %>
+                      </span>
+                    <% } else if (field === 'status' && row[field]) { %>
+                      <span class="badge badge-<%= row[field] === 'approved' ? 'success' : row[field] === 'pending' ? 'warning' : 'danger' %>">
+                        <%= row[field] %>
+                      </span>
+                    <% } else if (field === 'rating' && row[field]) { %>
+                      <% for (let i = 0; i < 5; i++) { %>
+                        <%= i < row[field] ? '★' : '☆' %>
+                      <% } %>
+                      (<%= row[field] %>/5)
+                    <% } else if (field === 'birthDate' && row[field]) { %>
+                      <%= new Date(row[field]).toLocaleDateString() %>
+                      (<%= Math.floor((new Date() - new Date(row[field])) / (1000 * 60 * 60 * 24 * 365.25)) %> years)
+                    <% } else { %>
+                      <%= row[field] || '-' %>
+                    <% } %>
+                  </td>
+                <% }); %>
+                <td class="action-buttons">
+                  <% if (selectedTable === 'volunteers') { %>
+                    <a href="/admin/volunteers/edit/<%= row.vid %>" class="btn btn-sm btn-primary">Edit</a>
+                    <form action="/admin/volunteers/delete/<%= row.vid %>" method="POST" style="display: inline;" 
+                          onsubmit="return confirm('Delete this volunteer?')">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  <% } else if (selectedTable === 'organizations') { %>
+                    <a href="/admin/organizations/edit/<%= row.oid %>" class="btn btn-sm btn-primary">Edit</a>
+                    <form action="/admin/organizations/delete/<%= row.oid %>" method="POST" style="display: inline;" 
+                          onsubmit="return confirm('Delete this organization?')">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  <% } else if (selectedTable === 'works') { %>
+                    <a href="/work/edit/<%= row.wid %>" class="btn btn-sm btn-primary">Edit</a>
+                    <form action="/work/delete/<%= row.wid %>" method="POST" style="display: inline;" 
+                          onsubmit="return confirm('Delete this work?')">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  <% } else { %>
+                    <form action="/admin/delete-record/<%= selectedTable %>/<%= row._id %>" method="POST" style="display: inline;" 
+                          onsubmit="return confirm('Delete this record?')">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="no-data">
+        <p>No data found in <%= tableName.toLowerCase() %> table.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %> 

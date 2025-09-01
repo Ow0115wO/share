@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+<h1>Login</h1>
+<div>
+  <div class="login-buttons">
+    <a href="/auth/login/volunteer" class="btn login-btn volunteer">
+      👤 Login as Volunteer
+    </a>
+    <a href="/auth/login/organization" class="btn login-btn organization">
+      🏢 Login as Organization
+    </a>
+    <a href="/auth/login/admin" class="btn login-btn admin">
+     🛠️ Login as Admin
+    </a>
+  </div>
+  
+</div>
+<p>Don't have an account? <a href="/register">Register here</a></p>
+<p><a href="/forget-password">Forgot your password?</a></p>
+<%- include('partials/footer') %> 

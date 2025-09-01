@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="volunteer-profile">
+  <h1><%= volunteer.name %>'s Profile</h1>
+
+  <% if (fromDashboard) { %>
+    
+    <div style="display: flex; justify-content: center; gap: 12px; margin: 16px 0;">
+      <h2>Applied for: <%= work.name %></h2>
+      <a href="/work/detail/<%= work.wid %>" class="btn btn-sm btn-info">View Work Details</a><br>
+      <form action="/work/approve/<%= work.wid %>/<%= volunteer.vid %>" method="POST">
+        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+      </form>
+      <form action="/work/reject/<%= work.wid %>/<%= volunteer.vid %>" method="POST">
+        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+      </form>
+    </div>
+  <% } %>
+
+
+
+
+  <div class="profile-section">
+    <h3>Basic Information</h3>
+    <p><strong>Email:</strong> <%= volunteer.email %></p>
+    <p><strong>Total Work Duration:</strong> <%= totalDuration || 0 %> hours</p>
+    <% if (volunteer.intro) { %>
+      <p><strong>Introduction:</strong> <%= volunteer.intro %></p>
+    <% } %>
+  </div>
+
+  <% if (volunteer.traits && volunteer.traits.length > 0) { %>
+    <div class="profile-section">
+      <h3>Traits</h3>
+      <div class="volunteer-traits">
+        <% volunteer.traits.forEach(trait => { %>
+          <span class="trait-badge"><%= trait %></span>
+        <% }); %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="profile-actions">
+    <a href="/chat/<%= volunteer.vid %>" class="btn btn-primary">Send Message</a>
+    <button onclick="window.history.back()" class="btn btn-primary">⬅ Go Back</button>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

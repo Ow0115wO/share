@@ -1,0 +1,393 @@
+<%
+// helper functions
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Hong_Kong' }) : '';
+const asId = id => String(id || '');
+const safeNum = n => Number.isFinite(n) ? n : 0;
+%>
+
+<div class="dashboard-wrapper">
+  <div class="user-info">
+    <%- include('partials/header', { title: 'Dashboard' }) %>
+    <%- include('partials/popMessage') %>
+  </div>
+  <h1 style="color: white;">Welcome, <%= he.decode(user.name) %>!</h1>
+
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <div style="float: right;">
+    <% if (role === 'organization') { %>
+      <a href="/organizations/manage-volunteers" class="btn btn-secondary">Manage Volunteers</a>
+    <% } %>
+    <% if (role === 'volunteer') { %>
+      <a href="/work/list" class="btn btn-primary">Find Work</a>
+      <a href="/chat" class="btn btn-primary">Chat</a>
+    <% } %>
+  </div>
+
+  <div class="user-info">
+    <% if (role === 'volunteer') { %>
+      <div class="user-info"> 
+
+        <% if (user.photo) { %>
+          <img src="/uploads/<%= user.photo %>" alt="Profile Photo" class="profile-photo">
+        <% } %>
+
+        <div class="profile-section">
+          <p><strong>Email:</strong> <%= user.email %></p>
+          <p><strong>Sex:</strong> <%= user.sex %></p>
+          <p><strong>Age:</strong> <%= user.age %></p>
+          <p><strong>Tel:</strong> <%= user.tel %></p>
+          <p><strong>Total Work Duration:</strong> <%= totalDuration || 0 %> hours</p>
+          <p><strong>Intro:</strong> <%= user.intro || 'No introduction provided.' %></p>
+          <% if (user.traits && user.traits.length > 0) { %>
+            <div class="volunteer-traits">
+              <p><strong>Traits:</strong></p>
+              <% user.traits.forEach(trait => { %>
+                <span class="trait-badge"><%= trait %></span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>My Joined Works</h3>
+        <% if (volunteerWorks.length) { %>
+          <ul class="work-list">
+            <% volunteerWorks.forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <a href="/work/detail/<%= work.wid %>"><%- he.decode(work.name) %></a>
+                  – <%= work.date ? work.date.toISOString().slice(0,10) : '' %>
+                  – <%= work.duration %> hours
+                  – <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                </div>
+                <form action="/work/cancel/<%= work.wid %>" method="POST" onsubmit="return confirm('Cancel this work?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You haven't joined any works yet.</p>
+        <% } %>
+      </div>
+
+      <div class="profile-section">
+        <h3>My Pending Works</h3>
+        <% if (pendingVolunteerWorks.length) { %>
+          <ul class="work-list">
+            <% pendingVolunteerWorks.filter(work => work.status !== 'ended').forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <a href="/work/detail/<%= work.wid %>"><%- he.decode(work.name) %></a>
+                  – <%= work.date ? work.date.toISOString().slice(0,10) : '' %>
+                  – <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                </div>
+                <form action="/work/cancel/<%= work.wid %>" method="POST" onsubmit="return confirm('Cancel your join for this work?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You have no pending works at the moment.</p>
+        <% } %>
+      </div>
+
+      <% if (finishedWorks.length > 0) { %>
+        <div class="profile-section">
+          <h3>Finished Works</h3>
+          <ul class="work-list">
+            <% finishedWorks.forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <%- he.decode(work.name) %> – <%= work.date ? work.date.toISOString().slice(0,10) : '' %> – <%= work.status %>
+                  <% if (!work.commented) { %>
+                    <a href="/work/comment/<%= work.wid %>" class="btn btn-primary btn-sm">Comment / Rate</a>
+                  <% } %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <div class="profile-section">
+        <h3>My Comments</h3>
+        <% if (comments.length > 0) { %>
+          <ul class="comment-list">
+            <% comments.forEach(comment => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <strong>Work:</strong> <%= comment.workName || comment.wid %><br>
+                  <strong>Rating:</strong> <%= comment.rating %>/5<br>
+                  <strong>Comment:</strong> <%= comment.comment %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You haven't left any comments yet.</p>
+        <% } %>
+      </div>
+
+      <% if (recommendedWorks.length > 0) { %>
+        <div class="recommended-works">
+          <h3>Recommended Works (Based on Your Traits)</h3>
+          <div class="work-grid" id="recommended-works-container">
+            <% recommendedWorks.forEach(work => { %>
+              <div class="work-item">
+                <h4><%- he.decode(work.name) %></h4>
+                <p><strong>Organization:</strong> <%- he.decode(work.organizationName) %></p>
+                <p><strong>Date:</strong> <%= work.date ? work.date.toISOString().slice(0,10) : '' %></p>
+                <p><strong>Requirements:</strong> <%= work.require %></p>
+                <p><strong>Match Score:</strong> <%= work.matchScore %>/<%= work.totalRequiredTraits %> (<%= Math.round(work.matchPercentage) %>% match)</p>
+                <% if (work.requiredTraits && work.requiredTraits.length > 0) { %>
+                  <div class="traits-display">
+                    <% work.requiredTraits.forEach(trait => { %>
+                      <span class="trait-badge <%= work.matchedTraits.includes(trait) ? 'matched' : 'unmatched' %>"><%= trait %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <a href="/work/detail/<%= work.wid %>?referrer=dashboard" class="btn btn-primary">View Details</a>
+                <form action="/work/join" method="POST">
+                  <input type="hidden" name="wid" value="<%= work.wid %>">
+                  <button type="submit" class="btn btn-primary">Join</button>
+                </form>
+              </div>
+            <% }) %>
+          </div>
+          <% if (recommendedWorks.length >= 6) { %>
+            <div class="load-more-container" style="text-align: center; margin-top: 20px;">
+              <button id="load-more-works" class="btn btn-secondary" data-page="1">Load More Works</button>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+
+    <% } else if (role === 'organization') { %>
+
+      <div class="profile-section">
+        <h3>Organization Information</h3>
+        <p><strong>Name:</strong> <%- he.decode(user.name) %></p>
+        <p><strong>Introduction:</strong> <%= he.decode(user.intro) || 'No introduction provided.' %></p>
+        <a href="/organizations/edit-profile" class="btn btn-primary">Edit Profile</a>
+      </div>
+
+      <% if (Array.isArray(recommendedWorks) && recommendedWorks.length > 0) { %>
+        <div class="recommended-works">
+          <h2>Recommended Works (Sorted by Rating)</h2>
+          <div class="work-grid">
+            <% recommendedWorks.forEach(function(work) { 
+                const avg = safeNum(work.averageRating);
+                const full = Math.round(avg);
+            %>
+              <div class="work-item">
+                <h4><%- he.decode(work.name) %></h4>
+                <p><strong>Organization:</strong><%- he.decode(work.organizationName) %></p>
+                <p><strong>Date:</strong> <%= fmtDate(work.date) %></p>
+                <div class="rating-stars">
+                  <% for (var i = 0; i < 5; i++) { %>
+                    <%= i < full ? '★' : '☆' %>
+                  <% } %>
+                  <span>(<%= avg.toFixed(1) %>/5)</span>
+                </div>
+                <p><strong>Total Reviews:</strong> <%= safeNum(work.reviewCount) %></p>
+                <a href="/work/<%= asId( work.wid) %>?referrer=dashboard" class="btn btn-primary">View Details</a>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="profile-section">
+        <a href="/work/create" class="btn btn-primary">Create New Work</a>
+        <h3>My Organized Works</h3>
+        <% if (Array.isArray(orgWorks) && orgWorks.length > 0) { %>
+          <ul>
+            <% orgWorks.forEach(function(work) { %>
+              <li class="volunteer-entry">
+                <div class="volunteer-content">
+                  <div>
+                    <span><%- he.decode(work.name) %> – <%= fmtDate(work.date) %></span>
+                    <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                    <a href="/work/edit/<%= asId( work.wid) %>" class="btn btn-sm btn-primary">Edit</a>
+                    <a href="/work/<%= work.wid %>/pending-volunteers" class="btn btn-sm btn-info">Manage Pending Volunteers</a>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                    <form action="/work/delete/<%= asId( work.wid) %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this work?');">
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  
+                    <% if (work.status === 'open') { %>
+                      <form action="/work/end/<%= asId(work.wid) %>" method="POST">
+                        <button type="submit" class="btn btn-sm btn-warning">End Work</button>
+                      </form>
+                    <% } %>
+                  </div>
+                  
+                  <% if (Array.isArray(work.volunteers) && work.volunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Joined Volunteers (<%= work.volunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.volunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item" data-wid="<%= asId( work.wid) %>" data-vid="<%= asId( volunteer.vid) %>">
+                            <div class="volunteer-info">
+                              <a href="/volunteer/<%= volunteer.vid %>" class="btn btn-sm btn-primary"><%- he.decode(volunteer.name) %></a>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="no-volunteers" style="margin-top: 10px; color: #666;">
+                      <em>No volunteers have joined this work yet.</em>
+                    </div>
+                  <% } %>
+
+                  <% if (Array.isArray(work.pendingVolunteers) && work.pendingVolunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Pending Volunteers (<%= work.pendingVolunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.pendingVolunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item">
+                            <div class="volunteer-info">
+                              
+                              <strong><%- he.decode(volunteer.name) %></strong>
+                              <span class="volunteer-id">(<%= asId(volunteer.vid) %>)</span>
+                              <span >Email: <%= volunteer.email %></span>
+                            </div>
+                            <div class="edit-controls" style="display:flex; gap:8px;">
+                              <form action="/work/approve/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                              </form>
+
+                              <form action="/work/reject/<%= work.wid %>/<%= volunteer.vid %>" method="POST">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                              </form>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+              </li>                                          
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>You haven't organized any works yet.</p>
+        <% } %>
+      </div>
+
+      <div class="profile-section">
+        <h3>Ended Works</h3>
+        <% if (Array.isArray(endedWorks) && endedWorks.length > 0) { %>
+          <ul>
+            <% endedWorks.forEach(function(work) { %>
+              <li class="volunteer-entry">
+                <div class="volunteer-content">
+                  <div>
+                    <span><%- he.decode(work.name) %> - <%= fmtDate(work.date) %> - <%= work.status %></span>
+                  </div>
+                  
+                  <% if (Array.isArray(work.volunteers) && work.volunteers.length > 0) { %>
+                    <div class="volunteers-section" style="margin-top: 15px;">
+                      <h4>Joined Volunteers (<%= work.volunteers.length %>)</h4>
+                      <div class="volunteers-list">
+                        <% work.volunteers.forEach(function(volunteer) { %>
+                          <div class="volunteer-item">
+                            <div class="volunteer-info">
+                              <strong><%= he.decode(volunteer.name) %></strong>
+                              <span class="volunteer-id">(<%= asId(volunteer.vid) %>)</span>
+                            </div>
+                            <div class="volunteer-stats">
+                              <div class="stat-item">
+                                <label>Work Duration:</label>
+                                <span><%= safeNum(volunteer.duration) %></span> hours
+                              </div>
+                            </div>
+                          </div>
+                        <% }); %>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="no-volunteers" style="margin-top: 10px; color: #666;">
+                      <em>No volunteers joined this work.</em>
+                    </div>
+                  <% } %>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>No ended works yet.</p>
+        <% } %>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// Infinite scrolling for recommended works
+document.addEventListener('DOMContentLoaded', function() {
+  const loadMoreBtn = document.getElementById('load-more-works');
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function() {
+      const currentPage = parseInt(this.getAttribute('data-page'));
+      const nextPage = currentPage + 1;
+      
+      fetch(`/dashboard/load-more-works?page=${nextPage}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.works && data.works.length > 0) {
+            const container = document.getElementById('recommended-works-container');
+            
+            data.works.forEach(work => {
+              const workItem = document.createElement('div');
+              workItem.className = 'work-item';
+              workItem.innerHTML = `
+                <h4>${work.name}</h4>
+                <p><strong>Organization:</strong> ${work.organizationName}</p>
+                <p><strong>Date:</strong> ${work.date ? new Date(work.date).toISOString().slice(0,10) : ''}</p>
+                <p><strong>Requirements:</strong> ${work.require}</p>
+                <p><strong>Match Score:</strong> ${work.matchScore}/${work.totalRequiredTraits} (${Math.round(work.matchPercentage)}% match)</p>
+                ${work.requiredTraits && work.requiredTraits.length > 0 ? `
+                  <div class="traits-display">
+                    ${work.requiredTraits.map(trait => 
+                      `<span class="trait-badge ${work.matchedTraits.includes(trait) ? 'matched' : 'unmatched'}">${trait}</span>`
+                    ).join('')}
+                  </div>
+                ` : ''}
+                <a href="/work/detail/${work.wid}?referrer=dashboard" class="btn btn-primary">View Details</a>
+                <form action="/work/join" method="POST">
+                  <input type="hidden" name="wid" value="${work.wid}">
+                  <button type="submit" class="btn btn-primary">Join</button>
+                </form>
+              `;
+              container.appendChild(workItem);
+            });
+            
+            this.setAttribute('data-page', nextPage);
+            
+            // Hide button if no more works
+            if (data.works.length < 6) {
+              this.style.display = 'none';
+            }
+          }
+        })
+        .catch(error => {
+          console.error('Error loading more works:', error);
+        });
+    });
+  }
+});
+</script>
+

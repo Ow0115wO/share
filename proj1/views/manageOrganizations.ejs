@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="manage-organizations">
+  <h1>Manage Organizations</h1>
+  
+  <div class="organizations-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Introduction</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% organizations.forEach(function(organization) { %>
+          <tr>
+            <td><%= organization.name %></td>
+            <td><%= organization.intro %></td>
+            <td>
+              <div class="action-buttons">
+                <a href="/admin/organizations/edit/<%= organization.oid %>" class="btn btn-sm btn-primary">Edit</a>
+                <form action="/admin/organizations/delete/<%= organization.oid %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this organization? This will also delete all their works and comments.');">
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="back-link">
+    <a href="/admin/manage" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %> 

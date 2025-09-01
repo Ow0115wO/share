@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="edit-volunteer">
+  <h1>Edit Volunteer: <%= volunteer.name %></h1>
+  
+  <form action="/admin/volunteers/edit/<%= volunteer.vid %>" method="POST">
+    <div class="form-group">
+      <label>Name: <input type="text" name="name" value="<%= volunteer.name %>" required></label>
+    </div>
+    
+    <div class="form-group">
+      <label>Email: <input type="email" name="email" value="<%= volunteer.email %>" required></label>
+    </div>
+    
+    <div class="form-group">
+      <label>Introduction: <textarea name="intro" rows="3"><%= volunteer.intro || '' %></textarea></label>
+    </div>
+    
+    <div class="form-group">
+      <h3>Traits (Choose up to 5)</h3>
+      <div class="traits-container">
+        <% const allTraits = [
+          "Empathetic 🫶", "Reliable 🔒", "Adaptable 🌿", "Initiative-taking 🚀", "Patient 🐢",
+          "Collaborative 🤝", "Communicative 🗣️", "Respectful 🙇", "Accountable 📌", "Compassionate ❤️",
+          "Committed 📅", "Optimistic 🌞", "Open-minded 🌈", "Problem-solving 🧠", "Attentive 👂",
+          "Organized 🗂️", "Discreet 🔐", "Culturally-aware 🌍", "Responsive 📲", "Team-oriented 🧩"
+        ]; %>
+        
+        <% allTraits.forEach((trait, index) => { %>
+          <div class="trait-option <%= (volunteer.traits && volunteer.traits.includes(trait)) ? 'selected' : '' %>">
+            <input type="checkbox" name="traits" value="<%= trait %>" id="trait<%= index %>" 
+                   <%= (volunteer.traits && volunteer.traits.includes(trait)) ? 'checked' : '' %>>
+            <label for="trait<%= index %>"><%= trait %></label>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Volunteer</button>
+      <a href="/admin/volunteers" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+// Limit trait selection to 5
+document.querySelectorAll('input[name="traits"]').forEach(checkbox => {
+  checkbox.addEventListener('change', function() {
+    const checkedTraits = document.querySelectorAll('input[name="traits"]:checked');
+    if (checkedTraits.length > 5) {
+      this.checked = false;
+      alert('You can only select up to 5 traits. Please deselect one trait first.');
+    }
+  });
+});
+
+// Add visual feedback for selected traits
+document.querySelectorAll('.trait-option').forEach(option => {
+  const checkbox = option.querySelector('input[type="checkbox"]');
+  checkbox.addEventListener('change', function() {
+    if (this.checked) {
+      option.classList.add('selected');
+    } else {
+      option.classList.remove('selected');
+    }
+  });
+});
+</script>
+
+<%- include('partials/footer') %> 

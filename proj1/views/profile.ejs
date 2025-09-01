@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="dashboard-wrapper">
+  <% if (typeof user !== 'undefined' && user && user.oid) { %>
+    <!-- Organization Profile (Read-Only) -->
+    <div class="profile-section">
+      <h1>Organization Profile</h1>
+      <% if(user.photo){ %> 
+        <div class="profile-info-side">
+          <h2 style="text-align: center;">Logo</h2><br>
+          <img src="/uploads/<%= user.photo %>" width="300" height="300" alt="Organization Logo">
+        </div>
+      <% } %>
+      <p><strong>Name:</strong> <%= user.name %></p>
+      <p><strong>Email:</strong> <%= user.email %></p>
+      <p><strong>Organization ID:</strong> <%= user.oid %></p>
+      <% if (user.intro) { %>
+        <p><strong>Introduction:</strong> <%= user.intro %></p>
+      <% } %>
+      <% if (user.traits && user.traits.length > 0) { %>
+        <div class="profile-section">
+          <h3>Organization Traits</h3>
+          <div class="volunteer-traits">
+            <% user.traits.forEach(trait => { %>
+              <span class="trait-badge"><%= trait %></span>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <!-- Volunteer Profile (Editable) -->
+    <div class="profile-section">
+      <h1>My Profile</h1>
+      <% if(user.photo){ %> 
+        <div class="profile-info-side">
+          <h2 style="text-align: center;">My Photo</h2><br>
+          <a href="/photo"><img src="/uploads/<%= user.photo %>" width="300" height="300" alt="Profile Photo"></a>
+        </div>
+      <% } %>
+      <p><strong>Name:</strong> <%= user.name %></p>
+      <p><strong>Sex:</strong> <%= user.sex %></p>
+      <p><strong>Age:</strong> <%= user.age %></p>
+      <p><strong>Tel: (852)</strong> <%= user.tel %></p>
+      <p><strong>Email:</strong> <%= user.email %></p>
+
+      <% if (user.intro) { %>
+        <p><strong>Introduction:</strong> <%= user.intro %></p>
+      <% } %>
+
+      <% if (user.traits && user.traits.length > 0) { %>
+        <div class="profile-section">
+          <h3>My Traits</h3>
+          <div class="volunteer-traits">
+            <% user.traits.forEach(trait => { %>
+              <span class="trait-badge"><%= trait %></span>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="profile-actions">
+        <a href="/volunteer/edit-profile" class="btn btn-primary">Edit Profile</a>
+        <form action="/auth/delete-account/volunteer" method="POST"
+              onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');"
+              style="display: inline;">
+          <button type="submit" class="btn btn-danger">Delete My Account</button>
+        </form>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

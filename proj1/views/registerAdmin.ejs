@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+<div class="register-page">
+  <div class="register-box">
+<h1>Register as Admin</h1>
+<form action="/auth/register/admin" method="POST">
+  <label>Admin Name: <input type="text" name="aname" required></label><br>
+  <label>Password: <input type="password" name="password" required></label><br>
+  <label>Position: <input type="text" name="pos" required></label><br>
+  <button type="submit">Register</button>
+</form>
+</div>
+</div>
+<p>Already have an account? <a href="/auth/login/admin">Login as Admin</a></p>
+<%- include('partials/footer') %> 

@@ -1,0 +1,115 @@
+<%- include('partials/header', { title: 'Admin Dashboard' }) %>
+<%- include('partials/popMessage') %>
+
+<head>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<div class="admin-dashboard">
+  <h1>Admin Dashboard</h1>
+  
+  <div class="admin-info">
+    <h2>Welcome, <%= admin.aname %>!</h2>
+    <p><strong>Position:</strong> <%= admin.pos %></p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Volunteers</h3>
+      <div class="stat-number"><%= stats.volunteers %></div>
+      <a href="/admin/volunteers" class="btn btn-primary">Manage Volunteers</a>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Organizations</h3>
+      <div class="stat-number"><%= stats.organizations %></div>
+      <a href="/admin/organizations" class="btn btn-primary">Manage Organizations</a>
+    </div>
+
+    <div class="stat-card">
+      <h3>Works</h3>
+      <div class="stat-number"><%= stats.works %></div>
+      <a href="/admin/all-data?table=works" class="btn btn-primary">View Works</a>
+    </div>
+
+    <div class="stat-card">
+      <h3>Records</h3>
+      <div class="stat-number"><%= stats.records %></div>
+      <a href="/admin/all-data?table=records" class="btn btn-primary">View Records</a>
+    </div>
+  </div>
+
+  <div class="pending-approvals">
+    <h3>Pending Approvals</h3>
+    <div class="pending-grid">
+      <div class="pending-card">
+        <h4>Organizations Awaiting Approval</h4>
+        <% if (pendingOrganizations && pendingOrganizations.length) { %>
+          <ul>
+            <% pendingOrganizations.forEach(function(org) { %>
+              <li style="display:flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <span><strong><%= org.name %></strong> (<%= org.oid %>)</span>
+                <div>
+                  <form action="/admin/organizations/approve/<%= org.oid %>" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                  </form>
+                  <form action="/admin/organizations/reject/<%= org.oid %>" method="POST" style="display:inline; margin-left: 8px;">
+                    <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                  </form>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>No pending organizations.</p>
+        <% } %>
+      </div>
+
+      <div class="pending-card">
+        <h4>Works Awaiting Approval</h4>
+        <% if (pendingWorks && pendingWorks.length) { %>
+          <ul>
+            <% pendingWorks.forEach(function(work) { %>
+              <li style="display:flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <span><strong><%= work.name %></strong> (<%= work.wid %>)</span>
+                <div>
+                  <form action="/admin/works/approve/<%= work.wid %>" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                  </form>
+                  <form action="/admin/works/reject/<%= work.wid %>" method="POST" style="display:inline; margin-left: 8px;">
+                    <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                  </form>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p>No pending works.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-actions">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+      <a href="/admin/data-management" class="btn btn-primary">➕ Data Management</a>
+      <a href="/admin/all-data" class="btn btn-secondary">📊 View All Data</a>
+      <form action="/admin/volunteers/clear" method="POST" onsubmit="return confirm('Are you sure you want to delete all volunteer data?');">
+        <button type="submit" class="btn btn-danger">🧹 Clear Volunteers</button>
+      </form>      
+      <form action="/admin/organizations/clear" method="POST" onsubmit="return confirm('Are you sure you want to delete all organization data?');">
+        <button type="submit" class="btn btn-danger">🧹 Clear Organizations</button>
+      </form>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <form action="/auth/change-password" method="GET" style="display: inline;">
+          <button type="submit" class="btn btn-secondary compact-btn">Change Password</button>
+        </form>
+      
+      </div>
+      
+            
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,219 @@
+<%- include('partials/header') %>
+  <div class="register-page">
+    <div class="register-box">
+      <h1>Register as Volunteer</h1>
+      <form action="/auth/register/volunteer" method="POST" id="volunteerForm">
+        <label style="font-size: 105%;">Name:  <input type="text" name="name" style="width:500px;" required></label>
+        <label style="font-size: 105%;">Sex:  <select id="sex" name="sex" style="width:120px;" required>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select></label><br>
+        <label style="font-size: 105%;">Age:  <input type="number" name="age" min="18" style="width:120px;" required></label>
+        <label style="font-size: 105%;">Tel:  (852)<input type="tel" name="phone" pattern="[1-9]{1}[0-9]{7}" placeholder="12345678" style="width:120px;" required></label>
+        <label style="font-size: 105%;">Email:  <input type="email" name="email" style="width:500px;" placeholder="xxx@email.com" required></label>
+        <label style="font-size: 105%;">Password:  <input type="password" name="password" id="password" style="width:500px;" required></label>
+        <label style="font-size: 105%;">Confirm Password: <input type="password" name="confirmPassword" id="confirmPassword" style="width:500px;" required></label>
+        <div id="passwordErrors" style="color: red; display: none;"></div>
+        <label style="font-size: 105%;">Introduction (optional):<br>
+          <textarea name="intro" rows="10" style="width:50%;" placeholder="Tell us about yourself, e.g. biography, hobby, skill, qualification..."></textarea>
+        </label>
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+          <label for="fileUpload" style="font-size: 105%; width:120px;">Photo: </label>
+          <input type="file" id="fileUpload" name="file" style="width:500px;">
+          <button type="submit" style="font-size: 100%;">Upload</button>
+        </form>
+        <div class="profile-section">
+          <h3>Select Your Traits (Choose up to 5 that best describe you)</h3>
+          <p>Organizations want to know more about volunteers. Select the traits that best describe your personality and
+            work style:</p>
+
+          <div class="traits-container">
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Empathetic 🫶" id="trait1">
+              <label for="trait1">Empathetic 🫶</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Reliable 🔒" id="trait2">
+              <label for="trait2">Reliable 🔒</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Adaptable 🌿" id="trait3">
+              <label for="trait3">Adaptable 🌿</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Initiative-taking 🚀" id="trait4">
+              <label for="trait4">Initiative-taking 🚀</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Patient 🐢" id="trait5">
+              <label for="trait5">Patient 🐢</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Collaborative 🤝" id="trait6">
+              <label for="trait6">Collaborative 🤝</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Communicative 🗣️" id="trait7">
+              <label for="trait7">Communicative 🗣️</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Respectful 🙇" id="trait8">
+              <label for="trait8">Respectful 🙇</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Accountable 📌" id="trait9">
+              <label for="trait9">Accountable 📌</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Compassionate ❤️" id="trait10">
+              <label for="trait10">Compassionate ❤️</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Committed 📅" id="trait11">
+              <label for="trait11">Committed 📅</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Optimistic 🌞" id="trait12">
+              <label for="trait12">Optimistic 🌞</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Open-minded 🌈" id="trait13">
+              <label for="trait13">Open-minded 🌈</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Problem-solving 🧠" id="trait14">
+              <label for="trait14">Problem-solving 🧠</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Attentive 👂" id="trait15">
+              <label for="trait15">Attentive 👂</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Organized 🗂️" id="trait16">
+              <label for="trait16">Organized 🗂️</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Discreet 🔐" id="trait17">
+              <label for="trait17">Discreet 🔐</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Culturally-aware 🌍" id="trait18">
+              <label for="trait18">Culturally-aware 🌍</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Responsive 📲" id="trait19">
+              <label for="trait19">Responsive 📲</label>
+            </div>
+            <div class="trait-option">
+              <input type="checkbox" name="traits" value="Team-oriented 🧩" id="trait20">
+              <label for="trait20">Team-oriented 🧩</label>
+            </div>
+          </div>
+        </div>
+        <button type="submit" style="font-size: 105%; margin-left: 20px;">Register</button>
+      </form>
+
+      <script>
+        // Password validation
+        function validatePassword(password) {
+          const errors = [];
+
+          if (password.length < 8 || password.length > 16) {
+            errors.push('Password must be between 8 and 16 characters long');
+          }
+
+          if (!/[a-zA-Z]/.test(password)) {
+            errors.push('Password must contain at least one letter');
+          }
+
+          return errors;
+        }
+
+        // Real-time password validation
+        document.getElementById('password').addEventListener('input', function () {
+          const password = this.value;
+          const confirmPassword = document.getElementById('confirmPassword').value;
+          const errorsDiv = document.getElementById('passwordErrors');
+
+          if (confirmPassword && password !== confirmPassword) {
+            errorsDiv.textContent = 'Passwords do not match';
+            errorsDiv.style.display = 'block';
+            return;
+          }
+
+          const errors = validatePassword(password);
+          if (errors.length > 0) {
+            errorsDiv.textContent = 'Password requirements: ' + errors.join(', ');
+            errorsDiv.style.display = 'block';
+          } else {
+            errorsDiv.style.display = 'none';
+          }
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function () {
+          const password = document.getElementById('password').value;
+          const confirmPassword = this.value;
+          const errorsDiv = document.getElementById('passwordErrors');
+
+          if (password !== confirmPassword) {
+            errorsDiv.textContent = 'Passwords do not match';
+            errorsDiv.style.display = 'block';
+          } else {
+            const errors = validatePassword(password);
+            if (errors.length > 0) {
+              errorsDiv.textContent = 'Password requirements: ' + errors.join(', ');
+              errorsDiv.style.display = 'block';
+            } else {
+              errorsDiv.style.display = 'none';
+            }
+          }
+        });
+
+        // Form submission validation
+        document.getElementById('volunteerForm').addEventListener('submit', function (e) {
+          const password = document.getElementById('password').value;
+          const confirmPassword = document.getElementById('confirmPassword').value;
+          const errorsDiv = document.getElementById('passwordErrors');
+
+          if (password !== confirmPassword) {
+            e.preventDefault();
+            errorsDiv.textContent = 'Passwords do not match';
+            errorsDiv.style.display = 'block';
+            return;
+          }
+
+          const errors = validatePassword(password);
+          if (errors.length > 0) {
+            e.preventDefault();
+            errorsDiv.textContent = 'Password requirements: ' + errors.join(', ');
+            errorsDiv.style.display = 'block';
+          }
+        });
+
+        // Limit trait selection to 5
+        document.querySelectorAll('input[name="traits"]').forEach(checkbox => {
+          checkbox.addEventListener('change', function () {
+            const checkedTraits = document.querySelectorAll('input[name="traits"]:checked');
+            if (checkedTraits.length > 5) {
+              this.checked = false;
+              alert('You can only select up to 5 traits. Please deselect one trait first.');
+            }
+          });
+        });
+
+        // Add visual feedback for selected traits
+        document.querySelectorAll('.trait-option').forEach(option => {
+          const checkbox = option.querySelector('input[type="checkbox"]');
+          checkbox.addEventListener('change', function () {
+            if (this.checked) {
+              option.classList.add('selected');
+            } else {
+              option.classList.remove('selected');
+            }
+          });
+        });
+      </script>
+    </div>
+  </div>
+  <p>Already have an account? <a href="/auth/login/volunteer">Login as Volunteer</a></p>
+  <%- include('partials/footer') %>

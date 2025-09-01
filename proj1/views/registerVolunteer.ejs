@@ -1,0 +1,208 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="register-page">
+  <div class="register-box">
+    <h1>Register as Volunteer</h1>
+    <form action="/auth/register/volunteer" method="POST" enctype="multipart/form-data" id="volunteerForm">
+      <label>Name:
+        <input type="text" name="name" id="name" required>
+        <div id="error-name" class="error-message"></div>
+      </label>
+
+      <label>Sex:
+        <select name="sex" required>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+      </label>
+
+      <label>Birth Date:
+        <input type="date" name="birthDate" id="birthDate" required>
+        <div id="error-birthDate" class="error-message"></div>
+      </label>
+
+      <label>Tel (852):
+        <input type="tel" name="tel" pattern="[1-9]{1}[0-9]{7}" placeholder="12345678" required>
+      </label>
+
+      <label>Email:
+        <input type="email" name="email" id="email" placeholder="xxx@email.com" required>
+        <div id="error-email" class="error-message"></div>
+      </label>
+
+      <label>Password:
+        <input type="password" name="password" id="password" required>
+        <div id="error-password" class="error-message"></div>
+      </label>
+
+      <label>Confirm Password:
+        <input type="password" name="confirmPassword" id="confirmPassword" required>
+        <div id="error-confirmPassword" class="error-message"></div>
+      </label>
+
+      <label>Introduction (optional):
+        <textarea name="intro" rows="6" placeholder="Tell us about yourself..."></textarea>
+      </label>
+
+      <label>Photo:
+        <input type="file" name="file" accept="image/*">
+      </label>
+
+      <h3>Select Your Traits (Choose up to 5)</h3>
+      <div class="traits-container">
+        <% const traits = [
+          "Empathetic 🫶", "Reliable 🔒", "Adaptable 🌿", "Initiative-taking 🚀", "Patient 🐢",
+          "Collaborative 🤝", "Communicative 🗣️", "Respectful 🙇", "Accountable 📌", "Compassionate ❤️",
+          "Committed 📅", "Optimistic 🌞", "Open-minded 🌈", "Problem-solving 🧠", "Attentive 👂",
+          "Organized 🗂️", "Discreet 🔐", "Culturally-aware 🌍", "Responsive 📲", "Team-oriented 🧩"
+        ]; %>
+        <% traits.forEach((trait, i) => { %>
+          <div class="trait-option">
+            <input type="checkbox" name="traits" value="<%= trait %>" id="trait<%= i + 1 %>">
+            <label for="trait<%= i + 1 %>"><%= trait %></label>
+          </div>
+        <% }); %>
+      </div>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="/auth/login/volunteer">Login as Volunteer</a></p>
+  </div>
+</div>
+
+<script>
+  function validatePassword(password) {
+    const errors = [];
+    if (password.length < 8 || password.length > 16) {
+      errors.push('Must be 8–16 characters');
+    }
+    if (!/[a-zA-Z]/.test(password)) {
+      errors.push('Must contain at least one letter');
+    }
+    return errors;
+  }
+
+  function validateBirthDate(dateStr) {
+    const birthDate = new Date(dateStr);
+    const today = new Date();
+    const minDate = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+    return birthDate <= minDate;
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function showError(id, message) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+  }
+
+  function clearError(id) {
+    const el = document.getElementById(id);
+    el.textContent = '';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('volunteerForm');
+
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const birthDate = document.getElementById('birthDate');
+    const email = document.getElementById('email');
+
+    password.addEventListener('input', () => {
+      const pwdErrors = validatePassword(password.value);
+      if (pwdErrors.length > 0) {
+        showError('error-password', pwdErrors.join(', '));
+      } else {
+        clearError('error-password');
+      }
+
+      if (confirmPassword.value && password.value !== confirmPassword.value) {
+        showError('error-confirmPassword', 'Passwords do not match');
+      } else {
+        clearError('error-confirmPassword');
+      }
+    });
+
+    confirmPassword.addEventListener('input', () => {
+      if (password.value !== confirmPassword.value) {
+        showError('error-confirmPassword', 'Passwords do not match');
+      } else {
+        clearError('error-confirmPassword');
+      }
+    });
+
+    birthDate.addEventListener('input', () => {
+      if (!validateBirthDate(birthDate.value)) {
+        showError('error-birthDate', 'Must be at least 13 years old');
+      } else {
+        clearError('error-birthDate');
+      }
+    });
+
+    email.addEventListener('input', () => {
+      if (!validateEmail(email.value)) {
+        showError('error-email', 'Invalid email format');
+      } else {
+        clearError('error-email');
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      let hasError = false;
+
+      // Final check before submission
+      const pwdErrors = validatePassword(password.value);
+      if (pwdErrors.length > 0) {
+        showError('error-password', pwdErrors.join(', '));
+        hasError = true;
+      }
+
+      if (password.value !== confirmPassword.value) {
+        showError('error-confirmPassword', 'Passwords do not match');
+        hasError = true;
+      }
+
+      if (!validateBirthDate(birthDate.value)) {
+        showError('error-birthDate', 'Must be at least 13 years old');
+        hasError = true;
+      }
+
+      if (!validateEmail(email.value)) {
+        showError('error-email', 'Invalid email format');
+        hasError = true;
+      }
+
+      if (hasError) {
+        e.preventDefault();
+        document.querySelector('.error-message:not(:empty)').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    // Trait selection limit
+    const traitCheckboxes = document.querySelectorAll('input[name="traits"]');
+    traitCheckboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const selected = document.querySelectorAll('input[name="traits"]:checked');
+        if (selected.length > 5) {
+          cb.checked = false;
+          alert('You can only select up to 5 traits.');
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .error-message {
+    color: #ff5050;
+    font-size: 0.9em;
+    margin-top: 4px;
+  }
+</style>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('partials/header', { title: 'Manage Volunteer' }) %>
+<%- include('partials/popMessage') %>
+<h1>Manage Volunteer: <%= volunteer.name %></h1>
+<p><strong>Email:</strong> <%= volunteer.email %></p>
+<p><strong>Work:</strong> <%= work.name %></p>
+<p><strong>Current Duration:</strong> <%= record.duration || work.duration %></p>
+<% if (error) { %>
+  <div class="error"><%= error %></div>
+<% } %>
+<form action="" method="POST">
+  <label>New Duration: <input type="text" name="duration" value="<%= record.duration || work.duration %>"></label><br>
+  <label>Reason for Change: <input type="text" name="reason" value="<%= reason || '' %>"></label><br>
+  <button type="submit" name="action" value="edit">Save Changes</button>
+  <button type="submit" name="action" value="remove" style="color:red;">Remove Volunteer</button>
+</form>
+<a href="/organizations/<%= org.oid %>">Back to Organization Profile</a>
+<%- include('partials/footer') %> 

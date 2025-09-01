@@ -1,0 +1,114 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="register-page">
+  <div class="register-box">
+    <h1>Register as Organization</h1>
+    <form action="/auth/register/organization" method="POST" id="organizationForm">
+      <div id="formErrors" style="color: red; margin-bottom: 1em;"></div>
+
+      <label>Name:
+        <input type="text" name="name" id="name" required>
+      </label><br>
+
+      <label>Intro:
+        <input type="text" name="intro" id="intro">
+      </label><br>
+
+      <label>Email:
+        <input type="email" name="email" id="email" required>
+      </label><br>
+
+      <label>Password:
+        <input type="password" name="password" id="password" required>
+      </label><br>
+
+      <label>Confirm Password:
+        <input type="password" name="confirmPassword" id="confirmPassword" required>
+      </label><br>
+
+      <div id="passwordErrors" style="color: red; display: none;"></div>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="/auth/login/organization">Login as Organization</a></p>
+  </div>
+</div>
+
+<script>
+  function validatePassword(password) {
+    const errors = [];
+    if (password.length < 8 || password.length > 16) {
+      errors.push('Password must be between 8 and 16 characters');
+    }
+    if (!/[a-zA-Z]/.test(password)) {
+      errors.push('Password must contain at least one letter');
+    }
+    return errors;
+  }
+
+  function validateEmail(email) {
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return pattern.test(email);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('organizationForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const email = document.getElementById('email');
+    const passwordErrors = document.getElementById('passwordErrors');
+    const formErrors = document.getElementById('formErrors');
+
+    function scrollToError(element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function checkPasswords() {
+      const pwd = password.value;
+      const confirm = confirmPassword.value;
+      const errors = validatePassword(pwd);
+
+      if (pwd !== confirm) {
+        passwordErrors.textContent = 'Passwords do not match';
+        passwordErrors.style.display = 'block';
+        scrollToError(passwordErrors);
+      } else if (errors.length > 0) {
+        passwordErrors.textContent = 'Password requirements: ' + errors.join(', ');
+        passwordErrors.style.display = 'block';
+        scrollToError(passwordErrors);
+      } else {
+        passwordErrors.style.display = 'none';
+      }
+    }
+
+    password.addEventListener('input', checkPasswords);
+    confirmPassword.addEventListener('input', checkPasswords);
+
+    form.addEventListener('submit', function(e) {
+      formErrors.innerHTML = '';
+      let errors = [];
+
+      const pwd = password.value;
+      const confirm = confirmPassword.value;
+      const pwdErrors = validatePassword(pwd);
+      if (pwd !== confirm) errors.push('Passwords do not match');
+      if (pwdErrors.length > 0) errors.push(...pwdErrors);
+
+      const emailVal = email.value;
+      if (!validateEmail(emailVal)) {
+        errors.push('Invalid email format');
+      }
+
+      if (errors.length > 0) {
+        e.preventDefault();
+        formErrors.innerHTML = errors.map(err => `<p>${err}</p>`).join('');
+        scrollToError(formErrors);
+      }
+    });
+  });
+</script>
+
+
+<%- include('partials/footer') %>

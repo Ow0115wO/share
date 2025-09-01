@@ -1,0 +1,33 @@
+<%- include('partials/header', { title: title }) %>
+<%- include('partials/popMessage') %>
+
+<div class="chat-container">
+  <h1>Chat with <%= targetName %></h1>
+  
+  <div class="chat-messages">
+    <% if (messages && messages.length > 0) { %>
+      <% messages.forEach(function(msg) { %>
+        <% var isOwnMessage = msg.fromId === (user.vid || user.oid); %>
+        <div class="message <%= isOwnMessage ? 'own' : 'other' %>">
+          <div class="message-content">
+            <div class="message-text"><%= msg.message %></div>
+            <div class="message-time"><%= msg.timestamp.toLocaleString() %></div>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="no-messages">No messages yet. Start the conversation!</div>
+    <% } %>
+  </div>
+
+  <form action="/chat/<%= targetId %>" method="POST" class="chat-form">
+    <div class="input-group">
+      <input type="text" name="message" placeholder="Type your message..." required>
+      <button type="submit">Send</button>
+    </div>
+  </form>
+</div>
+
+<a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+<%- include('partials/footer') %> 

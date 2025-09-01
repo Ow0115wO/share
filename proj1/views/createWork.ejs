@@ -1,0 +1,171 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="dashboard-wrapper">
+  <h1>Create Volunteer Work</h1>
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <form action="/work/create" method="POST" id="createWorkForm">
+    <label>Name:
+      <input type="text" name="name" id="name" required>
+      <div id="error-name" class="error-message"></div>
+    </label>
+
+    <label>Type:</label>
+    <div class="traits-container">
+      <% const voluntaryWorkTypes = [
+        "🌱 Environmental", "🏥 Medical", "📚 Education", "🍽️ Food bank", "🏠 Housing and shelter", "🧓 Elder care", "🧠 Mental health", "🎨 Arts and culture", "🏃‍♀️ Sports and recreation", "📞 Helpline", "🌎 International", "💼 Professional skill", "🎉 Event", "🐶 Animal care", "🧴 Hygiene and health outreach"
+      ]; %>
+      <% voluntaryWorkTypes.forEach((type, index) => { %>
+        <div class="trait-option">
+          <input type="checkbox" name="type" value="<%= type %>" id="type<%= index %>">
+          <label for="type<%= index %>"><%= type %></label>
+        </div>
+      <% }); %>
+      <label>Other:
+        <input type="text" name="typeOther">
+      </label>
+    </div>
+
+    <label>Detail:
+      <textarea name="detail" rows="3" placeholder="Describe the work in detail..."></textarea>
+    </label>
+
+    <label>Venue:
+      <input type="text" name="venue" required>
+    </label>
+
+    <label>Date:
+      <input type="date" name="date" id="date" required>
+      <div id="error-date" class="error-message"></div>
+    </label>
+
+    <label>Start Time:
+      <input type="time" name="starttime" required>
+    </label>
+
+    <label>Duration (hours):
+      <input type="number" name="duration" id="duration" min="1" max="15" required>
+      <div id="error-duration" class="error-message"></div>
+    </label>
+
+    <label>Age Group:
+      <select name="ageGroup" required>
+        <option value="All Ages">All Ages</option>
+        <option value="Teen">Teen (13-19)</option>
+        <option value="Adult">Adult (20-64)</option>
+        <option value="Senior">Senior (65+)</option>
+      </select>
+    </label>
+
+    <label>Maximum Group Size:
+      <input type="number" name="groupSize" id="groupSize" min="1" value="10" required>
+      <div id="error-groupSize" class="error-message"></div>
+    </label>
+
+    <label>Requirement:
+      <textarea name="require" rows="2" placeholder="Describe what volunteers need to bring or know..."></textarea>
+    </label>
+
+    <h3>Required Traits (Choose traits that volunteers need for this work)</h3>
+    <p>Select the traits that are most important for volunteers to have for this specific work:</p>
+    <div class="traits-container">
+      <% const allTraits = [
+        "Empathetic 🫶", "Reliable 🔒", "Adaptable 🌿", "Initiative-taking 🚀", "Patient 🐢",
+        "Collaborative 🤝", "Communicative 🗣️", "Respectful 🙇", "Accountable 📌", "Compassionate ❤️",
+        "Committed 📅", "Optimistic 🌞", "Open-minded 🌈", "Problem-solving 🧠", "Attentive 👂",
+        "Organized 🗂️", "Discreet 🔐", "Culturally-aware 🌍", "Responsive 📲", "Team-oriented 🧩"
+      ]; %>
+      <% allTraits.forEach((trait, index) => { %>
+        <div class="trait-option">
+          <input type="checkbox" name="requiredTraits" value="<%= trait %>" id="reqTrait<%= index %>">
+          <label for="reqTrait<%= index %>"><%= trait %></label>
+        </div>
+      <% }); %>
+    </div>
+
+    <p><em>Note: Your work will be pending admin approval before it becomes visible to volunteers.</em></p>
+    <button type="submit" class="btn btn-primary">Create Work</button>
+  </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('createWorkForm');
+  const name = document.getElementById('name');
+  const date = document.getElementById('date');
+  const duration = document.getElementById('duration');
+  const groupSize = document.getElementById('groupSize');
+
+  function showError(id, message) {
+    document.getElementById(id).textContent = message;
+  }
+
+  function clearError(id) {
+    document.getElementById(id).textContent = '';
+  }
+
+  form.addEventListener('submit', (e) => {
+    let hasError = false;
+
+    if (!name.value.trim()) {
+      showError('error-name', 'Name is required.');
+      hasError = true;
+    } else {
+      clearError('error-name');
+    }
+
+    if (!date.value) {
+      showError('error-date', 'Date is required.');
+      hasError = true;
+    } else {
+      clearError('error-date');
+    }
+
+    const durationVal = parseInt(duration.value);
+    if (isNaN(durationVal) || durationVal < 1 || durationVal > 15) {
+      showError('error-duration', 'Duration must be between 1 and 15 hours.');
+      hasError = true;
+    } else {
+      clearError('error-duration');
+    }
+
+    const groupSizeVal = parseInt(groupSize.value);
+    if (isNaN(groupSizeVal) || groupSizeVal < 1) {
+      showError('error-groupSize', 'Group size must be at least 1.');
+      hasError = true;
+    } else {
+      clearError('error-groupSize');
+    }
+
+    if (hasError) {
+      e.preventDefault();
+      document.querySelector('.error-message:not(:empty)').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  // Trait selection visual feedback
+  document.querySelectorAll('.trait-option').forEach(option => {
+    const checkbox = option.querySelector('input[type="checkbox"]');
+    checkbox.addEventListener('change', function () {
+      option.classList.toggle('selected', this.checked);
+    });
+  });
+});
+</script>
+
+<style>
+.error-message {
+  color: #ff5050;
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+.trait-option.selected {
+  background-color: #f0f8ff;
+  border-radius: 4px;
+}
+</style>
+
+<%- include('partials/footer') %>

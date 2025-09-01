@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="staff-dashboard">
+  <h1>Staff Dashboard</h1>
+  <p>Welcome, <%= staff.sname %> (<%= staff.pos %>)</p>
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Volunteers</h3>
+      <p class="stat-number"><%= stats.volunteers %></p>
+      <a href="/staff/volunteers" class="btn btn-primary">Manage Volunteers</a>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Organizations</h3>
+      <p class="stat-number"><%= stats.organizations %></p>
+      <a href="/staff/organizations" class="btn btn-primary">Manage Organizations</a>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Works</h3>
+      <p class="stat-number"><%= stats.works %></p>
+      <a href="/staff/all-data" class="btn btn-primary">View All Data</a>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Records</h3>
+      <p class="stat-number"><%= stats.records %></p>
+      <a href="/staff/all-data" class="btn btn-primary">View All Data</a>
+    </div>
+  </div>
+  
+  <div class="staff-actions">
+    <h2>Quick Actions</h2>
+    <div class="action-buttons">
+      <a href="/staff/volunteers" class="btn btn-primary">Manage Volunteers</a>
+      <a href="/staff/organizations" class="btn btn-primary">Manage Organizations</a>
+      <a href="/staff/all-data" class="btn btn-primary">View All Data</a>
+      <a href="/logout" class="btn btn-danger">Logout</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %> 

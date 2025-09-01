@@ -1,0 +1,47 @@
+<%- include('partials/header', { title: 'All Conversations' }) %>
+<%- include('partials/popMessage') %>
+
+<div class="all-chats-container">
+  <h1>All Conversations</h1>
+  
+  <% if (conversations && conversations.length > 0) { %>
+    <div class="conversations-list">
+      <% conversations.forEach(function(conversation) { %>
+        <div class="conversation-item">
+          <div class="conversation-info">
+            <div class="conversation-name">
+              <% if (conversation.isUnread) { %>
+                <span class="unread-indicator"></span>
+              <% } %>
+              <%= conversation.targetName ? conversation.targetName.name : 'Unknown User' %>
+            </div>
+            <div class="conversation-preview">
+              <%= conversation.message.length > 50 ? conversation.message.substring(0, 50) + '...' : conversation.message %>
+            </div>
+            <div class="conversation-time">
+              <%= conversation.timestamp.toLocaleString() %>
+            </div>
+          </div>
+          <div class="conversation-actions">
+            <a href="/chat/<%= conversation.targetId %>" class="btn btn-primary">Open Chat</a>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="no-conversations">
+      <p>No conversations yet.</p>
+      <p>Start chatting by finding works or searching for volunteers!</p>
+      <div class="no-conversations-actions">
+        <a href="/work/list" class="btn btn-primary">Find Works</a>
+        <% if (user.oid) { %>
+          <a href="/volunteer/search" class="btn btn-success">Search Volunteers</a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+<%- include('partials/footer') %>

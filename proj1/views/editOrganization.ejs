@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<div class="edit-organization">
+  <h1>Edit Organization: <%= organization.name %></h1>
+  
+  <form action="/admin/organizations/edit/<%= organization.oid %>" method="POST">
+    <div class="form-group">
+      <label>Name: <input type="text" name="name" value="<%= organization.name %>" required></label>
+    </div>
+    
+    <div class="form-group">
+      <label>Introduction: <textarea name="intro" rows="4" required><%= organization.intro %></textarea></label>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Organization</button>
+      <a href="/admin/organizations" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %> 

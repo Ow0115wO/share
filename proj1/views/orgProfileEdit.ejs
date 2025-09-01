@@ -1,0 +1,161 @@
+<%- include('partials/header', { title: 'Edit Organization Profile' }) %>
+<%- include('partials/popMessage') %>
+
+<div class="profile-edit-form">
+  <h1>Edit Organization Profile</h1>
+  
+  <form action="/organizations/edit-profile" method="POST">
+    <div class="profile-section">
+      <h3>Basic Information</h3>
+      <div class="form-group">
+        <label for="org-name">Organization Name: <span class="required">*</span></label>
+        <input type="text" id="org-name" name="name" value="<%= org.name %>" required>
+        <small class="form-help">This is your public display name</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="org-intro">Introduction:</label>
+        <textarea id="org-intro" name="intro" rows="4" placeholder="Tell us about your organization, mission, and values..."><%= org.intro || '' %></textarea>
+        <small class="form-help">Describe your organization to potential volunteers</small>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h3>Change Password (Optional)</h3>
+      <div class="form-group">
+        <label for="current-password">Current Password:</label>
+        <input type="password" id="current-password" name="currentPassword" placeholder="Enter current password to verify changes">
+      </div>
+      
+      <div class="form-group">
+        <label for="new-password">New Password:</label>
+        <input type="password" id="new-password" name="newPassword" placeholder="Leave blank to keep current password">
+        <small class="form-help">Password must be 8-16 characters with at least one letter</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirm-password">Confirm New Password:</label>
+        <input type="password" id="confirm-password" name="confirmPassword" placeholder="Confirm new password">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Profile</button>
+      <a href="/dashboard" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+// Password confirmation validation
+document.querySelector('form').addEventListener('submit', function(e) {
+  const newPassword = document.querySelector('#new-password').value;
+  const confirmPassword = document.querySelector('#confirm-password').value;
+  const currentPassword = document.querySelector('#current-password').value;
+  
+  // If trying to change password, current password is required
+  if (newPassword && !currentPassword) {
+    e.preventDefault();
+    alert('Current password is required to change your password!');
+    return;
+  }
+  
+  // If new password is provided, confirm password must match
+  if (newPassword && newPassword !== confirmPassword) {
+    e.preventDefault();
+    alert('New passwords do not match!');
+    return;
+  }
+  
+  // Password validation
+  if (newPassword) {
+    const passwordErrors = [];
+    
+    if (newPassword.length < 8 || newPassword.length > 16) {
+      passwordErrors.push('Password must be between 8 and 16 characters long');
+    }
+    
+    if (!/[a-zA-Z]/.test(newPassword)) {
+      passwordErrors.push('Password must contain at least one letter');
+    }
+    
+    if (passwordErrors.length > 0) {
+      e.preventDefault();
+      alert('Password validation failed: ' + passwordErrors.join(', '));
+      return;
+    }
+  }
+});
+
+// Real-time password validation feedback
+document.querySelector('#new-password').addEventListener('input', function() {
+  const password = this.value;
+  const confirmPassword = document.querySelector('#confirm-password').value;
+  const confirmField = document.querySelector('#confirm-password');
+  
+  // Clear previous validation styles
+  this.classList.remove('valid', 'invalid');
+  confirmField.classList.remove('valid', 'invalid');
+  
+  if (password.length === 0) return; // Don't validate empty field
+  
+  // Validate password
+  let isValid = true;
+  let errors = [];
+  
+  if (password.length < 8 || password.length > 16) {
+    isValid = false;
+    errors.push('Length: 8-16 characters');
+  }
+  
+  if (!/[a-zA-Z]/.test(password)) {
+    isValid = false;
+    errors.push('Must contain letter');
+  }
+  
+  // Apply validation styling
+  if (isValid) {
+    this.classList.add('valid');
+  } else {
+    this.classList.add('invalid');
+  }
+  
+  // Check if passwords match
+  if (confirmPassword && password === confirmPassword) {
+    confirmField.classList.add('valid');
+  } else if (confirmPassword) {
+    confirmField.classList.add('invalid');
+  }
+});
+
+// Confirm password validation
+document.querySelector('#confirm-password').addEventListener('input', function() {
+  const newPassword = document.querySelector('#new-password').value;
+  const confirmPassword = this.value;
+  
+  if (confirmPassword.length === 0) return;
+  
+  if (newPassword === confirmPassword) {
+    this.classList.add('valid');
+  } else {
+    this.classList.add('invalid');
+  }
+});
+
+// Current password requirement logic
+document.querySelector('#new-password').addEventListener('focus', function() {
+  const currentPasswordField = document.querySelector('#current-password');
+  currentPasswordField.required = true;
+});
+
+document.querySelector('#new-password').addEventListener('blur', function() {
+  const currentPasswordField = document.querySelector('#current-password');
+  if (this.value.length === 0) {
+    currentPasswordField.required = false;
+  }
+});
+</script>
+
+
+<p><a href="/dashboard" class="back-link">← Back to Dashboard</a></p>
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'Edit Volunteer Intro' }) %>
+<%- include('partials/popMessage') %>
+
+<h1>Edit Volunteer Intro</h1>
+<% if (error) { %>
+  <div class="error"><%= error %></div>
+<% } %>
+<form action="/auth/volunteer/edit-intro" method="POST">
+  <label>Intro: <input type="text" name="intro" value="<%= volunteer.intro %>" required></label><br>
+  <button type="submit">Update Intro</button>
+</form>
+<a href="/dashboard">Back to Dashboard</a>
+<%- include('partials/footer') %> 

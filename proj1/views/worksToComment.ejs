@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: 'Works to Comment' }) %>
+<%- include('partials/popMessage') %>
+
+<div class="container">
+  <h1>Works You Can Comment On</h1>
+
+  <% if (success_msg) { %>
+    <div class="message success"><%= success_msg %></div>
+  <% } %>
+  <% if (error_msg) { %>
+    <div class="message error"><%= error_msg %></div>
+  <% } %>
+
+  <% if (works.length > 0) { %>
+    <div class="card">
+      <ul class="list-group">
+        <% works.forEach(work => { %>
+          <li class="volunteer-entry">
+            <div>
+              <strong><%- he.decode(work.name) %></strong>
+              – <%= work.date ? work.date.toISOString().slice(0,10) : '' %>
+            </div>
+            <a href="/comment/works/<%= work.wid %>/comment" class="btn btn-primary btn-sm">
+              Add Comment
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } else { %>
+    <p class="no-data">No works available for commenting right now.</p>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+<h1>Edit Volunteer Work</h1>
+<% if (error) { %>
+  <div class="error"><%= error %></div>
+<% } %>
+<form action="/work/edit/<%= work.wid %>" method="POST">
+  <label>Name: <input type="text" name="name" value="<%= work.name %>" required></label><br>
+  
+  
+  <div class="profile-section">
+    <label>Type:</label><br>
+      <div class="traits-container">
+        <% const voluntaryWorkTypes = [
+          "🌱 Environmental", "🏥 Medical", "📚 Education", "🍽️ Food bank", "🏠 Housing and shelter", "🧓 Elder care", "🧠 Mental health", "🎨 Arts and culture", "🏃‍♀️ Sports and recreation", "📞 Helpline", "🌎 International", "💼 Professional skill", "🎉 Event", "🐶 Animal care", "🧴 Hygiene and health outreach"
+        ]; %>
+        <% voluntaryWorkTypes.forEach(function(type) { %>
+          <div class="trait-option">
+            <label><input type="checkbox" name="type" value="<%= type %>" <%= work.type.includes(type) ? 'checked' : '' %>> <%= type %></label><br>
+          </div>
+        <% }) %>
+  </div>
+  </div>
+  <label>Other: <input type="text" name="typeOther" value="<%= work.type.filter(t => !voluntaryWorkTypes.includes(t)).join(', ') %>"></label><br>
+  <label>Detail: <input type="text" name="detail" value="<%= work.detail %>"></label><br>
+  <label>Venue: <input type="text" name="venue" value="<%= work.venue %>" required></label><br>
+  <label>Date: <input type="date" name="date" value="<%= work.date ? work.date.toISOString().slice(0,10) : '' %>" required></label><br>
+  <label>Start Time: <input type="time" name="starttime" value="<%= work.starttime %>" required></label><br>
+  <label>Duration: <input type="text" name="duration" value="<%= work.duration %>" required></label><br>
+  <label>Requirement: <input type="text" name="require" value="<%= work.require %>"></label><br>
+    <div class="profile-section">
+    <h3>Required Traits (Choose traits that volunteers need for this work)</h3>
+    <p>Select the traits that are most important for volunteers to have for this specific work:</p>
+    
+    <div class="traits-container">
+      <% const allTraits = [
+        "Empathetic 🫶", "Reliable 🔒", "Adaptable 🌿", "Initiative-taking 🚀", "Patient 🐢",
+        "Collaborative 🤝", "Communicative 🗣️", "Respectful 🙇", "Accountable 📌", "Compassionate ❤️",
+        "Committed 📅", "Optimistic 🌞", "Open-minded 🌈", "Problem-solving 🧠", "Attentive 👂",
+        "Organized 🗂️", "Discreet 🔐", "Culturally-aware 🌍", "Responsive 📲", "Team-oriented 🧩"
+      ]; %>
+      
+      <% allTraits.forEach((trait, index) => { %>
+        <div class="trait-option">
+          <input type="checkbox" name="requiredTraits" value="<%= trait %>" id="reqTrait<%= index %>" <%= work.requiredTraits.includes(trait) ? 'checked' : '' %>>
+          <label for="reqTrait<%= index %>"><%= trait %></label>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+  <button type="submit">Update Work</button>
+</form>
+<form action="/work/delete/<%= work.wid %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this work?');">
+  <button type="submit" style="color:red;">Delete Work</button>
+</form>
+<%- include('partials/footer') %> 

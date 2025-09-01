@@ -1,0 +1,48 @@
+<%- include('partials/header', { title: org.name + ' Profile', user: user }) %>
+<%- include('partials/popMessage') %>
+
+<div class="org-profile-wrapper">
+  <h1><%= he.decode(org.name) %></h1>
+  <p><%= he.decode(org.intro) || 'No introduction provided.' %></p>
+
+  <h2>Organized Works</h2>
+
+  <% works.forEach(work => { %>
+    <div class="work-card">
+      <h3><%= work.name %> — <%= work.date.toISOString().slice(0,10) %></h3>
+      <p>Status: <%= work.status %></p>
+
+      <a href="/work/detail/<%= work.wid %>" class="btn view-details">🔍 View Details</a>
+
+
+      <% if (user && role === 'organization' && user.oid === org.oid) { %>
+        <h4>Joined Volunteers:</h4>
+        <% records
+          .filter(r => r.wid === work.wid)
+          .forEach(r => { %>
+            <div class="volunteer-entry">
+              <strong><%= r.volunteer.name %></strong><br>
+              Duration: <%= r.duration %> hours<br>
+
+              <form action="/work/record/edit" method="POST">
+                <input type="hidden" name="rid" value="<%= r._id %>">
+                <label>Duration: <input type="number" name="duration" value="<%= r.duration %>"></label>
+                <label>Reason: <input type="text" name="reason"></label>
+                <button type="submit">Update</button>
+              </form>
+
+              <form action="/work/record/remove" method="POST" onsubmit="return confirm('Remove volunteer from this work?')">
+                <input type="hidden" name="rid" value="<%= r._id %>">
+                <input type="text" name="reason" placeholder="Reason for removal">
+                <button type="submit" style="color:red;">Remove Volunteer</button>
+              </form>
+            </div>
+        <% }) %>
+      <% } else { %>
+        <p><em>Log in as this organization to manage volunteers and edit records.</em></p>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

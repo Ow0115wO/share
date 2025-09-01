@@ -1,0 +1,25 @@
+
+<head>
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+
+<!--<div class="login-page">-->
+    <div class="login-box">
+      <%- include('partials/popMessage') %>
+      <h1>🏢 NGO Login</h1>
+      <form action="/auth/login/organization" method="POST">
+        <label>
+          Name:
+          <input type="text" name="name" required>
+        </label>
+        <label>
+          Password:
+          <input type="password" name="password" required>
+        </label>
+        <button type="submit">Login as Organization</button>
+      </form>
+      <p>Don't have an account? <a href="/auth/register/organization">Register as Organization</a></p>
+      <p><a href="/login">go back</a></p>
+    </div>
+  <!--</div>-->

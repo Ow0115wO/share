@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<%- include('partials/popMessage') %>
+
+<h1>My Volunteer Works</h1>
+<% works.forEach(function(work) { %>
+  <div class="work-item">
+    <h3><%= work.name %></h3>
+    <p><strong>Organization:</strong> <%= work.oid %></p>
+    <p><strong>Date:</strong> <%= work.date ? work.date.toISOString().slice(0,10) : '' %></p>
+    
+    <div class="review-form">
+      <h4>Leave a Review</h4>
+      <form action="/reviews/create" method="POST">
+        <input type="hidden" name="wid" value="<%= work.wid %>">
+        <input type="hidden" name="oid" value="<%= work.oid %>">
+        <select name="rating" required>
+          <option value="">Select Rating</option>
+          <option value="1">1 Star</option>
+          <option value="2">2 Stars</option>
+          <option value="3">3 Stars</option>
+          <option value="4">4 Stars</option>
+          <option value="5">5 Stars</option>
+        </select>
+        <textarea name="comment" placeholder="Leave a comment..."></textarea>
+        <button type="submit">Submit Review</button>
+      </form>
+    </div>
+  </div>
+<% }) %>
+
+<%- include('partials/footer') %> 

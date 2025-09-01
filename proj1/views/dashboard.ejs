@@ -1,0 +1,808 @@
+<%
+// helper functions
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Hong_Kong' }) : '';
+const asId = id => String(id || '');
+const safeNum = n => Number.isFinite(n) ? n : 0;
+%>
+
+<div class="dashboard-wrapper">
+  <div class="user-info">
+    <%- include('partials/header', { title: 'Dashboard' }) %>
+    
+    <%- include('partials/popMessage') %>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 24px;">
+    <div style="flex: 1;"></div>
+    <h1 style="color: white; flex: 0 1 auto; text-align: center; margin: 40;">
+      Welcome, <%= he.decode(user.name) %>.
+    </h1>
+    <div style="flex: 1; display: flex; justify-content: flex-end;">
+      <% if (role === 'organization') { %>
+        <a href="/organizations/edit-profile" class="btn btn-primary">Edit Profile</a>
+        <a href="/chat" class="btn btn-primary">Chat</a>
+      <% } %>
+    </div>
+  </div>
+
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <div style="display: flex; justify-content: flex-end;">
+    <div style="float: right;">
+      <% if (role === 'volunteer') { %>
+        <a href="/volunteer/edit-profile" class="btn btn-primary">Edit Profile</a>
+        <a href="/work/list" class="btn btn-primary">Find Work</a>
+        <a href="/chat" class="btn btn-primary">Chat</a>
+        <a href="/organizations" class="btn btn-primary">Organizations</a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="user-info">
+    <% if (role === 'volunteer') { %>
+      <div class="user-info"> 
+            <div class="user-info">
+              <div class="profile-section">
+                    <div class="profile-container">
+                      <div class="text-box">
+                      <p><strong>Email:</strong>
+                        <%= user.email %>
+                      </p>
+                      <p><strong>Sex:</strong>
+                        <%= user.sex %>
+                      </p>
+                      <p><strong>Age:</strong>
+                        <%= user.age %>
+                      </p>
+                      <p><strong>Tel:</strong>
+                        <%= user.tel %>
+                      </p>
+                      <p><strong>Total Work Duration:</strong>
+                        <%= totalDuration || 0 %> hours
+                      </p>
+                      <div class="intro-wrapper">
+                        <div class="intro-label">Intro:</div>
+                        <div class="intro-box">
+                          <%= he.decode(user.intro || 'No introduction provided.') %>
+                        </div>
+                      </div>
+                      <% if (user.traits && user.traits.length> 0) { %>
+                        <div class="volunteer-traits">
+                          <p><strong>Traits:</strong></p>
+                          <% user.traits.forEach(trait=> { %>
+                            <span class="trait-badge">
+                              <%= trait %>
+                            </span>
+                            <% }) %>
+                        </div>
+                        <% } %>
+                      </div>
+
+                      <div class="image-box">
+                        <% if (user.photo) { %>
+                          <img src="/uploads/<%= user.photo %>" alt="Profile Photo" class="profile-photo"
+                            style="width:180px;height:200px;">
+                          <% } %>
+                      </div>
+                    </div>
+                  </div>
+            </div>
+
+      <div class="profile-section">
+        <h3>My Joined Works</h3>
+        <% if (volunteerWorks.length) { %>
+          <ul class="work-list">
+            <% volunteerWorks.forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <a href="/work/detail/<%= work.wid %>"><%- he.decode(work.name) %></a>
+                  – <%= work.date ? work.date.toISOString().slice(0,10) : '' %>
+                  – <%= work.duration %> hours
+                  – <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                </div>
+                <form action="/work/cancel/<%= work.wid %>" method="POST" onsubmit="return confirm('Cancel this work?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You haven't joined any works yet.</p>
+        <% } %>
+      </div>
+
+      <div class="profile-section">
+        <h3>My Pending Works</h3>
+        <% if (pendingVolunteerWorks.length) { %>
+          <ul class="work-list">
+            <% pendingVolunteerWorks.filter(work => work.status !== 'ended').forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <a href="/work/detail/<%= work.wid %>"><%- he.decode(work.name) %></a>
+                  – <%= work.date ? work.date.toISOString().slice(0,10) : '' %>
+                  – <span class="badge status-<%= work.status %>"><%= work.status %></span>
+                </div>
+                <form action="/work/cancel/<%= work.wid %>" method="POST" onsubmit="return confirm('Cancel your join for this work?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You have no pending works at the moment.</p>
+        <% } %>
+      </div>
+
+      <% if (finishedWorks.length > 0) { %>
+        <div class="profile-section">
+          <h3>Finished Works</h3>
+          <ul class="work-list">
+            <% finishedWorks.forEach(work => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <%- he.decode(work.name) %> – <%= work.date ? work.date.toISOString().slice(0,10) : '' %> – <%= work.status %>
+                  <% if (!work.commented) { %>
+                    <a href="/work/comment/<%= work.wid %>" class="btn btn-primary btn-sm">Comment / Rate</a>
+                  <% } %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <div class="profile-section">
+        <h3>My Comments</h3>
+        <% if (comments.length > 0) { %>
+          <ul class="comment-list">
+            <% comments.forEach(comment => { %>
+              <li class="volunteer-entry">
+                <div>
+                  <strong>Work:</strong> <%= comment.workName || comment.wid %><br>
+                  <strong>Rating:</strong> <%= comment.rating %>/5<br>
+                  <strong>Comment:</strong> <%= comment.comment %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p>You haven't left any comments yet.</p>
+        <% } %>
+      </div>
+
+      <% if (recommendedWorks.length > 0) { %>
+        <div class="recommended-works">
+          <h3>Recommended Works (Based on Your Traits)</h3>
+          <div class="work-grid" id="recommended-works-container">
+            <% recommendedWorks.forEach(work => { %>
+              <div class="work-item">
+                <h4><%- he.decode(work.name) %></h4>
+                <p><strong>Organization:</strong> <%- he.decode(work.organizationName) %></p>
+                <p><strong>Date:</strong> <%= work.date ? work.date.toISOString().slice(0,10) : '' %></p>
+                <p><strong>Requirements:</strong> <%= work.require %></p>
+                <p><strong>Match Score:</strong> <%= work.matchScore %>/<%= work.totalRequiredTraits %> (<%= Math.round(work.matchPercentage) %>% match)</p>
+                <% if (work.requiredTraits && work.requiredTraits.length > 0) { %>
+                  <div class="traits-display">
+                    <% work.requiredTraits.forEach(trait => { %>
+                      <span class="trait-badge <%= work.matchedTraits.includes(trait) ? 'matched' : 'unmatched' %>"><%= trait %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <a href="/work/detail/<%= work.wid %>?referrer=dashboard" class="btn btn-primary">View Details</a>
+                <form action="/work/join" method="POST">
+                  <input type="hidden" name="wid" value="<%= work.wid %>">
+                  <button type="submit" class="btn btn-primary">Join</button>
+                </form>
+              </div>
+            <% }) %>
+          </div>
+          <% if (recommendedWorks.length >= 6) { %>
+            <div class="load-more-container" style="text-align: center; margin-top: 20px;">
+              <button id="load-more-works" class="btn btn-secondary" data-page="1">Load More Works</button>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+
+    <% } else if (role === 'organization') { %>
+    <body> 
+      <div class="dashboard-summary">
+        <div class="org-metrics-container">
+          <div class="metric-card">
+            <div class="metric-value"><%= Array.isArray(endedWorks) ? endedWorks.length : 0 %></div>
+            <div class="metric-label">Projects Completed</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">
+              <%= ([...(orgWorks || []), ...(endedWorks || [])]).reduce((sum, w) => {
+                const duration = parseFloat(w.duration || 0);
+                const volunteerCount = w.volunteers ? w.volunteers.length : 0;
+                return sum + (duration * volunteerCount);
+              }, 0) %>
+            </div>
+            <div class="metric-label">Hours Logged</div>
+          </div>
+        </div>
+
+        <div class="rating-card">
+          <div class="rating-label">Cumulative Rating</div>
+          <div class="rating-value">
+            <% if (Array.isArray(recommendedWorks) && recommendedWorks.length > 0) {
+                const avg = (recommendedWorks.reduce((s, w) => s + (Number(w.averageRating) || 0), 0) / recommendedWorks.length) || 0;
+                const full = Math.round(avg);
+            %>
+              <div class="stars">
+                <% for (var i = 0; i < 5; i++) { %>
+                  <%= i < full ? '★' : '☆' %>
+                <% } %>
+              </div>
+              <div class="rating-number"><%= avg.toFixed(1) %></div>
+            <% } else { %>
+              <div>Insufficient data</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      
+      <br>
+
+      <!-- Also referred as applyingVolunteers, new volunteers who clicked joined for the first time -->
+      <!----- All applying volunteers to all projects under this organization -------------------->
+      <h3>Incoming Applicants (awaiting approvals)</h3>
+      <div class="profile-scroller" aria-label="Scrollable list of profiles">
+        <% applyingVolunteers.forEach(function(volunteer) { %>
+          <a class="tile" href="/volunteer/<%= volunteer.vid %>?wid=<%= volunteer.wid %>&fromDashboard=true" aria-label="<%= volunteer.name %>, score <%= volunteer.score %>" draggable="false">
+            <img src="/uploads/<%= volunteer.photo %>" alt="<%= volunteer.name %> headshot" loading="lazy" draggable="false" />
+            <span class="name"><%= volunteer.name %></span>
+            <span class="score"><%= volunteer.score %></span>
+          </a>
+        <% }); %>
+      </div>
+
+
+      <!----- Projects that are scheduled or in progress, but not ended yet -------------------->
+      
+      <h2>Active Projects or Activities</h2>
+      <div style="float: right;"><a href="/work/create" class="btn btn-primary">+ New Project</a></div>
+      <div class="progress-scroller" aria-label="Scrollable list of progress tiles">
+        <% activeWorks.forEach(function(work) { %>
+          <a class="progress-tile" href="/work/detail/<%= work.wid %>" draggable="false">
+          <img src="<%= work.imageUrl %>" alt="<%= work.name %> project image" loading="lazy" draggable="false">
+          <span class="work-title"> <%= work.name %> </span>
+          <span class="fill-rate"><%= work.fillRate %>%</span>
+          <span class="tally"><%= work.volunteerCount %> of <%= work.requiredCount %></span>
+          </a>
+        <% }); %>
+      </div>
+
+      <div style="margin-top: 32px; display: flex; gap: 16px; justify-content: center;">
+        <a href="/dashboardAllWorks" class="btn btn-primary">All Projects</a>
+        <a href="/volunteer/search" class="btn btn-success">Search</a>
+      </div>
+      
+      <!-- Organization works content moved to All Projects page per requirements -->
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// Infinite scrolling for recommended works
+document.addEventListener('DOMContentLoaded', function() {
+  const loadMoreBtn = document.getElementById('load-more-works');
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function() {
+      const currentPage = parseInt(this.getAttribute('data-page'));
+      const nextPage = currentPage + 1;
+      
+      fetch(`/dashboard/load-more-works?page=${nextPage}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.works && data.works.length > 0) {
+            const container = document.getElementById('recommended-works-container');
+            
+            data.works.forEach(work => {
+              const workItem = document.createElement('div');
+              workItem.className = 'work-item';
+              workItem.innerHTML = `
+                <h4>${work.name}</h4>
+                <p><strong>Organization:</strong> ${work.organizationName}</p>
+                <p><strong>Date:</strong> ${work.date ? new Date(work.date).toISOString().slice(0,10) : ''}</p>
+                <p><strong>Requirements:</strong> ${work.require}</p>
+                <p><strong>Match Score:</strong> ${work.matchScore}/${work.totalRequiredTraits} (${Math.round(work.matchPercentage)}% match)</p>
+                ${work.requiredTraits && work.requiredTraits.length > 0 ? `
+                  <div class="traits-display">
+                    ${work.requiredTraits.map(trait => 
+                      `<span class="trait-badge ${work.matchedTraits.includes(trait) ? 'matched' : 'unmatched'}">${trait}</span>`
+                    ).join('')}
+                  </div>
+                ` : ''}
+                <a href="/work/detail/${work.wid}?referrer=dashboard" class="btn btn-primary">View Details</a>
+                <form action="/work/join" method="POST">
+                  <input type="hidden" name="wid" value="${work.wid}">
+                  <button type="submit" class="btn btn-primary">Join</button>
+                </form>
+              `;
+              container.appendChild(workItem);
+            });
+            
+            this.setAttribute('data-page', nextPage);
+            
+            // Hide button if no more works
+            if (data.works.length < 6) {
+              this.style.display = 'none';
+            }
+          }
+        })
+        .catch(error => {
+          console.error('Error loading more works:', error);
+        });
+    });
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const scrollers = document.querySelectorAll('.profile-scroller, .progress-scroller');
+  const DRAG_THRESHOLD = 5; // pixels to move before it counts as a drag
+
+  scrollers.forEach(scroller => {
+    let isDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let moved = false;
+
+    scroller.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;       // only left-click
+      isDown = true;
+      moved = false;
+      startX = e.pageX;
+      startScrollLeft = scroller.scrollLeft;
+      scroller.classList.add('dragging');
+      e.preventDefault();               // prevent text/image selection
+    });
+
+    scroller.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (!moved && Math.abs(dx) > DRAG_THRESHOLD) moved = true;
+      if (moved) {
+        scroller.scrollLeft = startScrollLeft - dx;
+      }
+    });
+
+    scroller.addEventListener('mouseup', e => {
+      if (!isDown) return;
+      isDown = false;
+      scroller.classList.remove('dragging');
+
+      // If we dragged, swallow the very next click to avoid accidental navigation
+      if (moved) {
+        const swallowClick = clickEvent => {
+          clickEvent.preventDefault();
+          clickEvent.stopPropagation();
+          scroller.removeEventListener('click', swallowClick, true);
+        };
+        scroller.addEventListener('click', swallowClick, true);
+      }
+    });
+
+    // If you drag out of the container, treat it like mouseup
+    scroller.addEventListener('mouseleave', () => {
+      if (isDown) scroller.dispatchEvent(new MouseEvent('mouseup'));
+    });
+  });
+});
+</script>
+<style>
+    :root {
+      /* Tile height caps: keep at or below ~1/8 of viewport height.
+         You can raise to 14.2857vh (≈1/7) if desired. */
+      --tile-max-vh: 12.5vh;      /* 1/8 screen height */
+      --tile-max-px: 160px;
+      --radius: 16px;
+      --gap: 14px;
+      --score-gradient: linear-gradient(to top, rgba(0, 0, 0, .65), rgba(0, 0, 0, 0));
+      /*----------------------------- Directory CSS ------------------------------------*/
+      --card-bg: #fff;
+      --accent: #0078d4;
+      --text: #1a1a1a;
+      --muted: #666;
+      --radius: 10px;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans";
+      /*  background:#0f1216;*/
+      background: linear-gradient(to top, rgba(50, 128, 245, 0.65), rgba(12, 8, 245, 0.849));
+      color: #e7eaee;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .profile-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: var(--gap);
+      overflow-x: auto;
+      padding: 8px var(--gap);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+
+      /* CHANGED: remove mask-image; it blocks pointer hit-testing at edges */
+      /* mask-image: linear-gradient(...); */
+      position: relative;
+
+      /* NEW: make the container the drag surface */
+      cursor: grab;
+      touch-action: pan-y;
+      /* keep vertical page scroll; we handle horizontal */
+    }
+
+    /* Optional scrollbar styling */
+    .profile-scroller::-webkit-scrollbar { height: 10px; }
+    .profile-scroller::-webkit-scrollbar-track { background: transparent; }
+    .profile-scroller::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .15);
+      border-radius: 999px;
+    }
+    .profile-scroller {
+      scrollbar-color: rgba(255, 255, 255, .15) transparent;
+      scrollbar-width: thin;
+    }
+
+    .tile {
+      position: relative;
+      display: block;
+      height: min(var(--tile-max-vh), var(--tile-max-px));
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #1a2028;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+      scroll-snap-align: start;
+      transition: transform .18s ease, box-shadow .18s ease;
+
+      /* NEW: help route touches to JS instead of native drag */
+      touch-action: pan-y;
+      -webkit-user-drag: none;
+    }
+
+    .tile:focus-visible {
+      outline: 2px solid #71b7ff;
+      outline-offset: 2px;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+
+      /* NEW: disable native image drag/long-press save */
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 44%;
+      background: var(--score-gradient);
+      pointer-events: none;
+    }
+
+    .score {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: .2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+      font-size: clamp(12px, 2.2vh, 18px);
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .name {
+      position: absolute;
+      left: 6px;
+      bottom: 4px;
+      color: #fff;
+      font-size: clamp(8px, 1.6vh, 12px);
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* NEW: visual + behavior while dragging */
+    .profile-scroller.dragging {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .container {
+      display: flex;
+      gap: 16px;
+      width: 80%;
+      max-width: 400px;
+      justify-content: space-between;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2em;
+    }
+
+    .card p {
+      margin: 8px 0 0;
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+    .card .hours {
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile {
+        transition: none;
+      }
+    }
+
+    /* Larger progress scroller - for the Filler Rate by Project*/
+    .progress-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: var(--gap);
+      overflow-x: auto;
+      padding: 0 px var(--gap);
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      position: relative;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .progress-scroller::-webkit-scrollbar { height: 10px; }
+    .progress-scroller::-webkit-scrollbar-track { background: transparent; }
+    .progress-scroller::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .15);
+      border-radius: 999px;
+    }
+    .progress-scroller {
+      scrollbar-color: rgba(255, 255, 255, .15) transparent;
+      scrollbar-width: thin;
+    }
+
+    /* Progress tile */
+    .progress-tile {
+      position: relative;
+      display: block;
+      height: min(20vh, 220px);
+      /* max 1/5 screen height */
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #1a2028;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+      scroll-snap-align: start;
+      transition: transform .18s ease, box-shadow .18s ease;
+      touch-action: pan-y;
+      -webkit-user-drag: none;
+    }
+
+    .progress-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+
+    .progress-tile:focus-visible {
+      outline: 2px solid #71b7ff;
+      outline-offset: 2px;
+    }
+
+    .progress-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .work-title {
+      position: absolute;
+      top: 8px;
+      left: 2px;
+      font-size: clamp(10px, 1.6vh, 12px);
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Centered fill rate */
+    .fill-rate {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(18px, 4.2vh, 38px);
+      font-weight: 550;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+      pointer-events: none;
+    }
+
+    /* Bottom tally */
+    .tally {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: clamp(10px, 2.0.8vh, 14px);
+      font-weight: 600;
+      color: aquamarine;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .2);
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Dragging state */
+   .progress-scroller.dragging {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Keep the grabby cursor when pressed */
+    .profile-scroller.panning,
+    .progress-scroller.panning {
+      cursor: grabbing;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Disable tile interactions only during an actual drag (after threshold) */
+    .profile-scroller.dragging-active .tile,
+    .progress-scroller.dragging-active .progress-tile {
+      pointer-events: none;
+    }
+
+/* ----------------- Directory ------------------------------ */
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color:#fff
+    }
+
+    h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color:#fff
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filters input[type="text"],
+    .filters select {
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: var(--radius);
+      min-width: 160px;
+    }
+
+    .directory {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+
+
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .card .meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .card .hours {
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    @media (max-width: 500px) {
+      .filters {
+        flex-direction: column;
+      }
+    }
+/*   CSS for the Metrics  */
+      .containerMetrics {
+      display: flex;
+      gap: 16px;
+      width: 80%;
+      max-width: 400px;
+      justify-content: space-between;
+    }
+
+    .cardMetrics {
+      flex: 1;
+      background-color: #4a4a4a; /* Moderate contrast */
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      color: #ffffff; /* High contrast text */
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .cardMetrics h2 {
+      margin: 0;
+      font-size: 1.2em;
+    }
+
+    .cardMetrics p {
+      margin: 8px 0 0;
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+  </style>

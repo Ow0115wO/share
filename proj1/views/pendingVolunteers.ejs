@@ -1,0 +1,93 @@
+<%
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Hong_Kong' }) : '';
+const asId = id => String(id || '');
+const safeNum = n => Number.isFinite(n) ? n : 0;
+%>
+<%- include('partials/popMessage') %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.css"> <!-- Make sure this path matches your static setup -->
+</head>
+<body>
+  <div class="container volunteers-page">
+    <h2>Volunteers for "<%- he.decode(work.name) %>"</h2>
+    <p><strong>Date:</strong> <%= fmtDate(work.date) %></p>
+    <div style="margin: 8px 0 16px 0; display:flex; gap:8px;">
+      <a href="/work/edit/<%= asId(work.wid) %>" class="btn btn-sm btn-secondary">Edit Work</a>
+      <a href="/work/detail/<%= asId(work.wid) %>" class="btn btn-sm btn-outline-primary">Show All Joined Volunteers</a>
+      
+    </div>
+
+    <!-- Pending Volunteers -->
+    <h3>⏳ Pending Volunteers</h3>
+    <% if (pendingVolunteers.length > 0) { %>
+      <ul class="volunteer-list">
+        <% pendingVolunteers.forEach(volunteer => { %>
+          <li class="volunteer-card">
+            <strong><%- he.decode(volunteer.name) %></strong>
+            <p>ID: <%= asId(volunteer.vid) %></p>
+            <p>Email: <%= he.decode(volunteer.email) %></p>
+            <div class="action-buttons">
+              <form action="/work/approve/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+              </form>
+              <form action="/work/reject/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+              </form>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p class="no-volunteers">No pending volunteers.</p>
+    <% } %>
+
+    <!-- Approved Volunteers -->
+    <h3>✅ Approved Volunteers</h3>
+    <% if (approvedVolunteers.length > 0) { %>
+      <ul class="volunteer-list">
+        <% approvedVolunteers.forEach(volunteer => { %>
+          <li class="volunteer-card">
+            <strong><%- he.decode(volunteer.name) %></strong>
+            <p>ID: <%= asId(volunteer.vid) %></p>
+            <p>Email: <%= he.decode(volunteer.email) %></p>
+            <div class="action-buttons">
+              <form action="/work/reject/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+              </form>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p class="no-volunteers">No approved volunteers.</p>
+    <% } %>
+
+    <!-- Rejected Volunteers -->
+    <h3>❌ Rejected Volunteers</h3>
+    <% if (rejectedVolunteers.length > 0) { %>
+      <ul class="volunteer-list">
+        <% rejectedVolunteers.forEach(volunteer => { %>
+          <li class="volunteer-card">
+            <strong><%- he.decode(volunteer.name) %></strong>
+            <p>ID: <%= asId(volunteer.vid) %></p>
+            <p>Email: <%= he.decode(volunteer.email) %></p>
+            <div class="action-buttons">
+              <form action="/work/approve/<%= asId(work.wid) %>/<%= asId(volunteer.vid) %>" method="POST">
+                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+              </form>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p class="no-volunteers">No rejected volunteers.</p>
+    <% } %>
+    <div style="margin: 16px 0;">
+      <button onclick="window.history.back()" class="btn btn-secondary">⬅ Go Back</button>
+  </div>
+</body>
+</html>

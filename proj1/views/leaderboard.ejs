@@ -1,0 +1,22 @@
+<%- include('partials/header', { title: 'Leaderboard' }) %>
+<%- include('partials/popMessage') %>
+<h1>Volunteer Leaderboard</h1>
+<% if (error) { %>
+  <div class="error"><%= error %></div>
+<% } %>
+<table cellpadding="5">
+  <tr>
+    <th>Rank</th><th>Name</th><th>Points</th><th>Level</th><th>Badge</th>
+  </tr>
+  <% volunteers.forEach(function(v, i) { %>
+    <tr>
+      <td><%= i + 1 %></td>
+      <td><%= v.name %></td>
+      <td><%= v.point %></td>
+      <td><%= v.rank %></td>
+      <td><%= getBadge(v) %></td>
+    </tr>
+  <% }) %>
+</table>
+<a href="/dashboard">Back to Dashboard</a>
+<%- include('partials/footer') %> 

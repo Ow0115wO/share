@@ -1,0 +1,11 @@
+<%- include('partials/header', { title: 'Admin Management', admin: admin }) %>
+<%- include('partials/popMessage') %>
+
+<h1>Admin Management</h1>
+<p>Welcome, <%= admin.aname %> (<%= admin.pos %>)</p>
+<ul>
+  <li><a href="/admin/manage/organizations">Manage Organizations</a></li>
+  <li><a href="/admin/manage/volunteers">Manage Volunteers</a></li>
+  <li><a href="/admin/manage/all">View/Edit All Data</a></li>
+</ul>
+<%- include('partials/footer') %> 

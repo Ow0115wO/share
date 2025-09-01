@@ -1,0 +1,134 @@
+<%- include('partials/header') %>
+<head>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+<!-- Hero Section -->
+<div class="bg-img">
+  <!--<h1><%= title %></h1>
+  <p>Welcome to the CommUnity! <% if (user) { %><%= user.name %><% } %></p>-->
+
+  <div class="auth-buttons">
+    <% if (!user && !admin) { %>
+      <div class="auth-section">
+        <img src="/images/favicon-large.png" alt="CommUnity Logo" style="width:90px;height:90px; margin-left: 70px;" >
+        <h3>Welcome to CommUnity!</h3><br>
+        <a href="/auth/login/volunteer" class="btn btn-primary">Login as Volunteer</a>
+        <a href="/auth/register/volunteer" class="btn btn-fancy">Create Account</a>
+      </div>
+    <% } else { %>
+      <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Image Scroller Section -->
+<div class="image-scroller-section">
+  <h2>Our CommUnity</h2>
+  <div class="image-scroller">
+    <div class="scroller-container">
+      <div class="scroller-content">
+        <% const galleryImages = [
+          { src: "img-voluntrProj_mentors.png", caption: "Mentoring Program" },
+          { src: "img-voluntrProj_beachCleanUp.png", caption: "Beach Cleanup" },
+          { src: "img-voluntrProj_specialNeeds2.png", caption: "Special Needs Support" },
+          { src: "img-voluntrProj_specialNeeds.jpeg", caption: "Special Needs Care" },
+          { src: "img-voluntrProj_hungerElderly.png", caption: "Elderly Hunger Relief" },
+          { src: "img-voluntrProj_hungerElderly2.jpg", caption: "Elderly Care" },
+          { src: "img-voluntrProj_relocation.png", caption: "Relocation Assistance" },
+          { src: "img-voluntrProj_childEducation.png", caption: "Child Education" },
+          { src: "img-voluntrProj_clothing.png", caption: "Clothing Donation" },
+          { src: "img-voluntrProj_foodProgram.png", caption: "Food Program" },
+          { src: "img-voluntrProj_elderlyCare.jpeg", caption: "Elderly Care" },
+          { src: "img-voluntrProj_affordHousing.jpg", caption: "Affordable Housing" }
+        ]; %>
+
+        <% galleryImages.forEach(img => { %>
+          <div class="scroller-item">
+            <img src="/images/<%= img.src %>" alt="<%= img.caption %>">
+            <div class="image-caption"><%= img.caption %></div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+    <button class="scroller-btn prev-btn" onclick="scrollImages(-1)">❮</button>
+    <button class="scroller-btn next-btn" onclick="scrollImages(1)">❯</button>
+  </div>
+</div>
+
+<!-- About Section -->
+<div class="about-section">
+  <h2>“Empowering Change,<br> One Volunteer at a Time.”</h2>
+  <div class="about-content">
+    <div class="about-text">
+      <p>CommUnity is a comprehensive platform that connects passionate volunteers with meaningful community service opportunities. Our mission is to bridge the gap between organizations in need and individuals who want to make a difference.</p>
+      <ul>
+        <li style="font-style:italic;">Over 10,000 volunteers connected</li>
+        <li style="font-style:italic;">500+ organizations served</li>
+        <li style="font-style:italic;">1 million hours of service logged</li>
+      </ul>
+
+      <div class="flex-container">
+        <div class="card2" onclick="toggleCard(this)" style="width:25%;">
+          <div class="card2-title">What We Do</div>
+          <div class="card2-description">
+            <ul>
+              <li><strong>Connect Volunteers & Organizations:</strong> We match volunteers with organizations based on skills, interests, and availability</li>
+              <li><strong>Diverse Opportunities:</strong> From environmental conservation to elderly care, education to community development</li>
+              <li><strong>Flexible Scheduling:</strong> Find volunteer work that fits your schedule and commitments</li>
+              <li><strong>Skill Development:</strong> Gain valuable experience while helping your community</li>
+            </ul>
+          </div>
+        </div>
+    
+        <div class="card2" onclick="toggleCard(this)" style="width:25%;">
+          <div class="card2-title">How It Works</div>
+          <div class="card2-description">
+            <ul>
+              <li><strong>Register:</strong> Create an account as a volunteer or organization</li>
+              <li><strong>Browse:</strong> Explore available volunteer opportunities</li>
+              <li><strong>Connect:</strong> Join works that match your interests and schedule</li>
+              <li><strong>Serve:</strong> Make a positive impact in your community</li>
+            </ul>
+          </div>
+        </div>
+    
+        <div class="card2" onclick="toggleCard(this)" style="width:25%;">
+          <div class="card2-title">Join Our CommUnity</div>
+          <div class="card2-description">
+            <ul>
+              <li>Whether you're a student, professional, or nonprofit, CommUnity helps you find purpose through service. Sign up and start your journey today.</li>
+            </ul>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+</body>
+
+<script>
+function toggleCard(card2) {
+      card2.classList.toggle('active');
+    }
+
+let currentScrollPosition = 0;
+const scrollContainer = document.querySelector('.scroller-content');
+const totalItems = document.querySelectorAll('.scroller-item').length;
+const itemWidth = 320;
+
+function scrollImages(direction) {
+  if (direction === 1 && currentScrollPosition < totalItems - 3) {
+    currentScrollPosition++;
+  } else if (direction === -1 && currentScrollPosition > 0) {
+    currentScrollPosition--;
+  }
+  scrollContainer.style.transform = `translateX(${-currentScrollPosition * itemWidth}px)`;
+}
+
+setInterval(() => {
+  currentScrollPosition = (currentScrollPosition + 1) % (totalItems - 2);
+  scrollContainer.style.transform = `translateX(${-currentScrollPosition * itemWidth}px)`;
+}, 5000);
+</script>
+
+<%- include('partials/footer') %>
